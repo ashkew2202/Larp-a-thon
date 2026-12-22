@@ -85,7 +85,7 @@ export class CampusScene extends Phaser.Scene {
     }
 
     makeSignTexture(this);
-    for (const s of WARNING_SIGNS) this.add.image(s.x, s.y, 'warnSign').setOrigin(0.5, 1).setDepth(s.y);
+    for (const s of WARNING_SIGNS) this.add.image(s.x, s.y, `warnSign_${s.style}`).setOrigin(0.5, 1).setDepth(s.y);
 
     // NPC students walk back and forth along paths only
     const routes = npcRoutes();
@@ -385,7 +385,7 @@ export class CampusScene extends Phaser.Scene {
       if (mode === 'meera') text.innerHTML = '⚠ DANGER ⚠<br><span>MEERA BHAWAN AHEAD. TURN BACK!</span>';
       if (mode === 'bbv') text.innerHTML = '🚨 RESTRAINING ORDER 🚨<br><span>STAY 100 M AWAY FROM BIRLA BALIKA VIDYAPEETH</span>';
       this.danger.classList.toggle('police', mode === 'bbv');
-      if (mode === 'bbv') startSiren(); else stopSiren();
+      if (mode === 'bbv') startSiren('police'); else if (mode === 'meera') startSiren('airraid'); else stopSiren();
     }
     this.danger.classList.toggle('on', !!mode);
   }
