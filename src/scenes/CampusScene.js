@@ -22,6 +22,7 @@ import * as familyAct from '../activities/family.js';
 import * as clubAct from '../activities/club.js';
 import { bonusJuice } from '../logic/juice.js';
 import { openMap } from '../ui/map.js';
+import { startSiren, stopSiren } from '../audio/siren.js';
 
 const overlay = createOverlay(document.getElementById('overlay'), {
   dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
@@ -359,6 +360,7 @@ export class CampusScene extends Phaser.Scene {
       if (mode === 'meera') text.innerHTML = '⚠ DANGER ⚠<br><span>MEERA BHAWAN AHEAD. TURN BACK!</span>';
       if (mode === 'bbv') text.innerHTML = '🚨 RESTRAINING ORDER 🚨<br><span>STAY 100 M AWAY FROM BIRLA BALIKA VIDYAPEETH</span>';
       this.danger.classList.toggle('police', mode === 'bbv');
+      if (mode === 'bbv') startSiren(); else stopSiren();
     }
     this.danger.classList.toggle('on', !!mode);
   }
@@ -390,6 +392,7 @@ export class CampusScene extends Phaser.Scene {
   }
 
   finish() {
+    stopSiren();
     if (this.finished) return;
     this.finished = true;
     this.closeActivity?.();

@@ -168,3 +168,27 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #0e1320; fon
   background: rgba(255, 80, 80, .18) !important; box-shadow: 0 0 0 2px rgba(255, 90, 90, .55) !important; z-index: 3; }
 .bug:hover { background: rgba(140, 255, 63, .25) !important; transform: scale(1.12); }
 .lt-screen { overflow: hidden; }
+
+/* restraining order: real police lights - red on the left, blue on the right,
+   double-strobing in turn, with a light bar across the top */
+#danger.police { background: rgba(0, 0, 20, .25) !important; animation: none !important; overflow: hidden; }
+#danger.police::before, #danger.police::after { content: ''; position: absolute; top: 0; bottom: 0; width: 60%; pointer-events: none; mix-blend-mode: screen; }
+#danger.police::before { left: 0; background: radial-gradient(ellipse at 0% 20%, rgba(255, 20, 20, .95), rgba(255, 0, 0, .35) 45%, transparent 75%); animation: strobeRed .8s steps(1) infinite; }
+#danger.police::after { right: 0; background: radial-gradient(ellipse at 100% 20%, rgba(30, 90, 255, .95), rgba(0, 60, 255, .35) 45%, transparent 75%); animation: strobeBlue .8s steps(1) infinite; }
+@keyframes strobeRed { 0%, 12% { opacity: 1; } 6%, 18%, 100% { opacity: 0; } 25% { opacity: 0; } }
+@keyframes strobeBlue { 0%, 49% { opacity: 0; } 50%, 62% { opacity: 1; } 56%, 68%, 100% { opacity: 0; } }
+#danger.police .dangerText { position: relative; z-index: 2; padding-top: 34px; }
+#danger.police .dangerText::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 260px; height: 22px; border: 3px solid #111; border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(90deg, #ff2020 0 50%, #2050ff 50% 100%); animation: barFlash .4s steps(1) infinite; box-shadow: 0 0 30px #ff2020, 0 0 30px #2050ff; }
+@keyframes barFlash { 0% { filter: brightness(1.6); } 50% { filter: brightness(.4) hue-rotate(180deg); } }
+@keyframes strobeRed { 0% { opacity: 1; } 10% { opacity: .35; } 18% { opacity: 1; } 40% { opacity: .2; } 100% { opacity: .2; } }
+@keyframes strobeBlue { 0% { opacity: .2; } 50% { opacity: 1; } 60% { opacity: .35; } 68% { opacity: 1; } 90% { opacity: .2; } 100% { opacity: .2; } }
+#danger.police::before, #danger.police::after { animation-timing-function: steps(1) !important; }
+
+/* restraining order v2: the WHOLE screen flashes red then blue, police style */
+#danger.police { background: none !important; }
+#danger.police::before, #danger.police::after { inset: 0 !important; width: auto !important; left: 0 !important; right: 0 !important; mix-blend-mode: normal !important; }
+#danger.police::before { background: rgba(255, 0, 0, .55) !important; animation: fullRed .7s steps(1) infinite !important; }
+#danger.police::after { background: rgba(0, 70, 255, .55) !important; animation: fullBlue .7s steps(1) infinite !important; }
+@keyframes fullRed { 0% { opacity: 1; } 12% { opacity: .15; } 22% { opacity: 1; } 45% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes fullBlue { 0% { opacity: 0; } 50% { opacity: 1; } 62% { opacity: .15; } 72% { opacity: 1; } 95% { opacity: 0; } 100% { opacity: 0; } }
