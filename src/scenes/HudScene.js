@@ -2,6 +2,7 @@ import { PLATES, PLATE_INFO, WARN } from '../config.js';
 import { toDayTime } from '../logic/clock.js';
 
 const BAR_W = 128;
+const SHORT = { academics: 'ACADS', dev: 'DEV', club: 'CLUB', family: 'FAMILY', fun: 'FUN', sleep: 'SLEEP' };
 
 export class HudScene extends Phaser.Scene {
   constructor() { super('Hud'); }
@@ -11,22 +12,22 @@ export class HudScene extends Phaser.Scene {
     this.bars = {};
     PLATES.forEach((p, i) => {
       const x = 14 + i * 148;
-      const label = this.add.text(x, 8, `${PLATE_INFO[p].icon} ${PLATE_INFO[p].label}`, {
-        fontFamily: 'Segoe UI, Arial', fontSize: '14px', color: '#dfe6f3',
+      const label = this.add.text(x, 8, `${PLATE_INFO[p].icon} ${SHORT[p]}`, {
+        fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#dfe6f3',
       });
       const g = this.add.graphics();
       const hit = this.add.zone(x + BAR_W / 2, 37, BAR_W + 10, 60).setInteractive({ useHandCursor: true });
       hit.on('pointerdown', () => this.scene.get('Campus').onPlateClicked(p));
       this.bars[p] = { x, g, label };
     });
-    this.stressLabel = this.add.text(910, 8, '🔥 Stress', { fontFamily: 'Segoe UI, Arial', fontSize: '14px', color: '#ffb4b4' });
+    this.stressLabel = this.add.text(910, 8, 'STRESS', { fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#ffb4b4' });
     this.stressG = this.add.graphics();
-    this.clock = this.add.text(1060, 10, '', { fontFamily: 'Consolas, monospace', fontSize: '20px', color: '#ffffff' });
-    this.clockSub = this.add.text(1060, 40, '', { fontFamily: 'Segoe UI, Arial', fontSize: '13px', color: '#9fb0cc' });
+    this.clock = this.add.text(1060, 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
+    this.clockSub = this.add.text(1060, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
     // Larp Juice can
     this.canG = this.add.graphics();
-    this.canLabel = this.add.text(1238, 62, '', { fontFamily: 'Arial Black, Arial', fontSize: '10px', color: '#b9ff7a' }).setOrigin(0.5);
+    this.canLabel = this.add.text(1238, 62, '', { fontFamily: '"Press Start 2P"', fontSize: '7px', color: '#b9ff7a' }).setOrigin(0.5);
     const canHit = this.add.zone(1238, 37, 40, 70).setInteractive({ useHandCursor: true });
     canHit.on('pointerdown', () => this.scene.get('Campus').tryDrink?.());
   }

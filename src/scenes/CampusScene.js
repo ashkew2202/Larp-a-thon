@@ -5,23 +5,39 @@ import { addGain, isRed } from '../logic/plates.js';
 import { speedMult } from '../logic/juice.js';
 import { score } from '../logic/score.js';
 import { DEADLINES } from '../logic/deadlines.js';
-import { drawPlayer, drawMonster, drawNpc, drawClockTower, drawBuilding } from '../art/draw.js';
+import {
+  makeCharacterTextures, makeWorldTextures, drawClockHands, WORLD_W, WORLD_H, TOWER, PLACES, pathX,
+} from '../art/pixel.js';
 import { toast } from '../ui/toast.js';
 
 const PARAMS = new URLSearchParams(location.search);
 export const DEBUG = PARAMS.has('debug');
 const SPEED = Number(PARAMS.get('speed')) || 1;
 
-// Campus layout. `plate` is what the building's activity fills.
-export const BUILDINGS = [
-  { plate: 'academics', label: 'Library', icon: '🎓', x: 220, y: 270, w: 250, h: 130, color: 0xb7553d, roof: 0x7d3527 },
-  { plate: 'club', label: 'Club Room', icon: '🎭', x: 1060, y: 270, w: 220, h: 120, color: 0x5d6fb3, roof: 0x3a477d },
-  { plate: 'sleep', label: 'Your Bhawan', icon: '😴', x: 180, y: 570, w: 230, h: 140, color: 0xc9a46a, roof: 0x8f7040 },
-  { plate: 'fun', label: 'ANC', icon: '🎮', x: 1090, y: 570, w: 210, h: 110, color: 0xd97a3a, roof: 0x9c5120 },
-  { plate: 'dev', label: 'Lab', icon: '💻', x: 420, y: 700, w: 190, h: 100, color: 0x4f8f8a, roof: 0x2f5f5b },
+export const FONT = '"Press Start 2P", monospace';
+const ZOOM = 3;
+const WALK = 70; // world px per second
+const TOP_PAD = 40;
+
+// Solid footprints the player cannot walk through (world px).
+const BLOCKS = [
+  { x: 0, y: 0, w: WORLD_W, h: 196 },        // main building + tower
+  { x: 40, y: 256, w: 220, h: 46 },          // Library wing
+  { x: 460, y: 256, w: 220, h: 46 },         // Lab wing
+  { x: 40, y: 438, w: 140, h: 50 },          // Bhawan
+  { x: 547, y: 452, w: 76, h: 36 },          // Rotunda
+  { x: 215, y: 516, w: 70, h: 40 },          // ANC kiosk
 ];
 
-const WALK = 220;
+const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
+// Points NPCs wander between (on paths).
+function walkPoints() {
+  const pts = [];
+  for (let y = 220; y < 590; y += 30) pts.push([pathX(y), y]);
+  for (let x = 40; x < 690; x += 60) { pts.push([x, 318]); pts.push([x, 506]); }
+  return pts;
+}
 
 export class CampusScene extends Phaser.Scene {
   constructor() { super('Campus'); }
@@ -32,34 +48,54 @@ export class CampusScene extends Phaser.Scene {
     if (DEBUG) window.__campus = this;
     this.activityOpen = false;
     this.lastDay = 0;
+    this.finished = false;
 
-    this.drawGround();
-    this.tower = drawClockTower(this, 690, 610, 0.9);
-    for (const b of BUILDINGS) {
-      drawBuilding(this, b);
-      const zone = this.add.zone(b.x, b.y - b.h / 2, b.w, b.h + 40).setInteractive({ useHandCursor: true });
-      zone.on('pointerdown', () => this.onPlateClicked(b.plate));
+    makeCharacterTextures(this);
+    makeWorldTextures(this);
+
+    // strip above the map so the whole tower fits on screen under the HUD
+    this.add.rectangle(0, -TOP_PAD, WORLD_W, TOP_PAD, 0x6f9fd8).setOrigin(0).setDepth(-1);
+    this.add.image(0, 0, 'world').setOrigin(0).setDepth(0);
+    this.towerImg = this.add.image(TOWER.cx, TOWER.baseY + 1, 'tower').setOrigin(0.5, 1).setDepth(TOWER.baseY);
+    this.hands = this.add.graphics().setDepth(TOWER.baseY + 1);
+    this.clockCentre = { x: TOWER.cx, y: TOWER.baseY - 120 };
+
+    for (const p of PLACES) {
+      this.add.text(p.sign[0], p.sign[1], p.label.toUpperCase(), {
+        fontFamily: FONT, fontSize: '8px', color: '#ffffff', backgroundColor: '#1d2a4acc', padding: { x: 3, y: 2 },
+      }).setOrigin(0.5).setDepth(3000);
+      const z = this.add.zone(p.zone.x, p.zone.y - 30, p.zone.w, p.zone.h + 60).setInteractive({ useHandCursor: true });
+      z.on('pointerdown', () => this.onPlateClicked(p.plate));
     }
 
+    // NPC students
+    this.points = walkPoints();
     this.npcs = [];
-    for (let i = 0; i < 7; i++) {
-      const n = drawNpc(this, i);
-      n.setPosition(Phaser.Math.Between(320, 960), Phaser.Math.Between(330, 690));
-      n.target = new Phaser.Math.Vector2(n.x, n.y);
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = Phaser.Utils.Array.GetRandom(this.points);
+      const n = this.add.sprite(x, y, `npc${i % 7}_0`).setOrigin(0.5, 1);
+      n.play(`npc${i % 7}_walk`);
+      n.target = Phaser.Utils.Array.GetRandom(this.points);
       this.npcs.push(n);
     }
 
-    this.player = this.add.container(690, 690);
-    this.normalLook = drawPlayer(this);
-    this.monsterLook = drawMonster(this).setVisible(false);
-    this.player.add([this.normalLook, this.monsterLook]);
-    this.bob = this.tweens.add({ targets: this.normalLook, y: -2, yoyo: true, repeat: -1, duration: 300 });
+    // player
+    this.player = this.add.sprite(360, 226, 'p_down_0').setOrigin(0.5, 1);
+    this.facing = 'down';
 
-    this.night = this.add.graphics().setDepth(900);
+    // night: darkness over the world, then window/lamp lights on top
+    this.night = this.add.rectangle(0, 0, WORLD_W, WORLD_H, 0x0a1030, 0).setOrigin(0).setDepth(5000);
+    this.lights = this.add.image(0, 0, 'lights').setOrigin(0).setDepth(5001).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
+
     this.prompt = this.add.text(0, 0, '', {
-      fontFamily: 'Segoe UI, Arial', fontSize: '15px', color: '#ffffff', backgroundColor: '#000000aa',
-      padding: { x: 6, y: 3 },
-    }).setOrigin(0.5).setDepth(1000);
+      fontFamily: FONT, fontSize: '8px', color: '#ffffff', backgroundColor: '#000000bb', padding: { x: 3, y: 2 },
+    }).setOrigin(0.5, 1).setDepth(6000);
+
+    const cam = this.cameras.main;
+    cam.setZoom(ZOOM).setBounds(0, -TOP_PAD, WORLD_W, WORLD_H + TOP_PAD).startFollow(this.player, true, 0.12, 0.12);
+    this.updateCameraLean();
+    cam.centerOn(this.player.x, this.player.y - cam.followOffset.y);
+    cam.setRoundPixels(true);
 
     // Keys: capture disabled so typing in activity panels still works.
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,J,I', false);
@@ -72,24 +108,6 @@ export class CampusScene extends Phaser.Scene {
     toast('Monday, 8:00 AM. Keep every plate spinning.', 'good');
   }
 
-  drawGround() {
-    const g = this.add.graphics();
-    g.fillStyle(0x7fb069).fillRect(0, 0, 1280, 720);
-    g.fillStyle(0x8cbd75);
-    for (let i = 0; i < 40; i++) g.fillCircle((i * 197) % 1280, 90 + ((i * 131) % 620), 18 + (i % 3) * 6);
-    g.fillStyle(0xd8c49a);
-    g.fillRect(0, 300, 1280, 44); // main road
-    g.fillRect(668, 80, 44, 640); // central avenue
-    g.fillRect(180, 300, 40, 280);
-    g.fillRect(1070, 300, 40, 280);
-    g.fillRect(400, 344, 40, 360);
-    g.fillStyle(0x5e8f4b);
-    for (const [x, y] of [[40, 120], [520, 140], [880, 150], [1240, 130], [620, 420], [780, 460], [960, 680], [40, 690], [1240, 690]]) {
-      g.fillCircle(x, y, 22);
-      g.fillStyle(0x4b7a3a).fillCircle(x - 6, y - 6, 12).fillStyle(0x5e8f4b);
-    }
-  }
-
   // --- input helpers -------------------------------------------------------
 
   axis() {
@@ -99,11 +117,16 @@ export class CampusScene extends Phaser.Scene {
     return { x, y };
   }
 
-  buildingAt(px, py) {
-    return BUILDINGS.find((b) => Math.abs(px - b.x) < b.w / 2 + 10 && py > b.y - 30 && py < b.y + 50);
+  placeAt(px, py) {
+    return PLACES.find((p) => Math.abs(px - p.zone.x) <= p.zone.w / 2 && Math.abs(py - p.zone.y) <= p.zone.h / 2);
   }
 
-  // Click on a building or HUD bar: link it while on juice, otherwise just a hint.
+  blocked(x, y) {
+    if (x < 6 || x > WORLD_W - 6 || y > WORLD_H - 2) return true;
+    return BLOCKS.some((b) => inRect(b, x, y));
+  }
+
+  // Click on a building or HUD bar: link it while on juice.
   onPlateClicked(plate) {
     if (this.tryLink) this.tryLink(plate);
   }
@@ -128,56 +151,82 @@ export class CampusScene extends Phaser.Scene {
   // --- loop ----------------------------------------------------------------
 
   update(_t, deltaMs) {
-    const dt = Math.min(0.1, deltaMs / 1000) * SPEED;
+    const realDt = Math.min(0.1, deltaMs / 1000);
     const game = this.game_;
-    tick(game, dt);
+    tick(game, realDt * SPEED);
     this.handleEvents();
     if (game.over) return this.finish();
 
     const { day, hour, minute } = toDayTime(game.time);
-    this.tower.setTime(hour, minute);
+    this.hands.clear();
+    drawClockHands(this.hands, this.clockCentre.x, this.clockCentre.y, hour, minute);
     if (day !== this.lastDay) {
       this.lastDay = day;
       toast(`☀️ ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][day]} begins`, 'good');
     }
-    this.drawNight(hour);
+    this.updateNight(hour, minute);
+    this.movePlayer(realDt);
+    this.moveNpcs(realDt);
+    this.updateJuice?.(realDt);
+    this.updateInterruptions?.(realDt);
+  }
 
-    // movement (frozen while a panel is open)
-    const near = this.activityOpen ? null : this.buildingAt(this.player.x, this.player.y);
+  movePlayer(dt) {
+    const game = this.game_;
+    const p = this.player;
+    let moving = false;
     if (!this.activityOpen) {
       const { x, y } = this.axis();
       const len = Math.hypot(x, y) || 1;
-      const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt / SPEED;
-      this.player.x = Phaser.Math.Clamp(this.player.x + (x / len) * sp, 20, 1260);
-      this.player.y = Phaser.Math.Clamp(this.player.y + (y / len) * sp, 120, 712);
-      this.bob.paused = !!(x || y);
+      const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt;
+      const nx = p.x + (x / len) * sp, ny = p.y + (y / len) * sp;
+      if (!this.blocked(nx, p.y)) p.x = nx;
+      if (!this.blocked(p.x, ny)) p.y = ny;
+      moving = !!(x || y);
+      if (moving) this.facing = y < 0 && !x ? 'up' : y > 0 && !x ? 'down' : 'side';
+      if (x) p.setFlipX(x < 0);
 
+      const near = this.placeAt(p.x, p.y);
+      this.prompt.setVisible(!!near);
+      if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 36));
       if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.startActivity(near.plate);
       if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.startActivity('family');
+    } else {
+      this.prompt.setVisible(false);
     }
-    this.player.setDepth(this.player.y);
-
-    this.prompt.setVisible(!!near);
-    if (near) this.prompt.setText(`E: ${near.label}`).setPosition(this.player.x, this.player.y - 104);
-
-    for (const n of this.npcs) {
-      if (Phaser.Math.Distance.Between(n.x, n.y, n.target.x, n.target.y) < 4) {
-        n.target.set(Phaser.Math.Between(300, 980), Phaser.Math.Between(330, 700));
-      }
-      const a = Math.atan2(n.target.y - n.y, n.target.x - n.x);
-      n.x += Math.cos(a) * 40 * dt; n.y += Math.sin(a) * 40 * dt;
-      n.setDepth(n.y);
+    if (!this.lookOverride) {
+      if (moving) p.play(`walk_${this.facing}`, true);
+      else { p.stop(); p.setTexture(`p_${this.facing}_0`); }
     }
-    this.updateJuice?.(dt);
-    this.updateInterruptions?.(dt);
+    p.setDepth(p.y);
+    this.updateCameraLean();
   }
 
-  drawNight(hour) {
-    // darken from 6 PM, darkest after midnight
+  // Near the tower the camera leans up so the whole Clock Tower shows under the HUD.
+  updateCameraLean() {
+    const lean = Phaser.Math.Clamp(112 - (this.player.y - 226) * 0.9, 25, 112);
+    this.cameras.main.setFollowOffset(0, lean);
+  }
+
+  moveNpcs(dt) {
+    for (const n of this.npcs) {
+      const [tx, ty] = n.target;
+      const dx = tx - n.x, dy = ty - n.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 2) { n.target = Phaser.Utils.Array.GetRandom(this.points); continue; }
+      n.x += (dx / d) * 22 * dt; n.y += (dy / d) * 22 * dt;
+      n.setFlipX(dx < 0);
+      n.setDepth(n.y);
+    }
+  }
+
+  updateNight(hour, minute) {
+    const h = hour + minute / 60;
     let a = 0;
-    if (hour >= 18) a = (hour - 18) / 6 * 0.35;
-    else if (hour < 3) a = 0.35 + hour * 0.03;
-    this.night.clear().fillStyle(0x0a1030, a).fillRect(0, 0, 1280, 720);
+    if (h >= 17 && h < 24) a = ((h - 17) / 7) * 0.55;
+    else if (h < 4) a = 0.55;
+    this.night.setFillStyle(0x0a1030, a);
+    this.lights.setAlpha(Math.min(1, a * 1.8));
   }
 
   handleEvents() {
@@ -185,7 +234,7 @@ export class CampusScene extends Phaser.Scene {
     for (const e of game.events.splice(0)) {
       if (e.type === 'crash') {
         toast(`💥 ${PLATE_INFO[e.plate].label} crashed! Stress +25`, 'bad');
-        this.cameras.main.shake(250, 0.006);
+        this.cameras.main.shake(250, 0.004);
       } else if (e.type === 'deadline') {
         const d = DEADLINES.find((x) => x.id === e.id);
         toast(e.met ? `✅ ${d.label}: made it` : `❌ ${d.label}: missed (stress +15)`, e.met ? 'good' : 'bad', 3500);

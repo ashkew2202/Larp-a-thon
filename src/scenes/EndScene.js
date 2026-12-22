@@ -1,40 +1,36 @@
 import { DEADLINES } from '../logic/deadlines.js';
-import { drawClockTower } from '../art/draw.js';
+import { makeTowerTexture } from '../art/pixel.js';
+import { FONT } from './CampusScene.js';
 
 export class EndScene extends Phaser.Scene {
   constructor() { super('End'); }
 
   create({ game, result }) {
-    this.add.graphics().fillStyle(0x0e1320).fillRect(0, 0, 1280, 720);
-    drawClockTower(this, 1100, 700, 1).container.setAlpha(0.35);
+    makeTowerTexture(this);
+    this.add.image(1120, 700, 'tower').setOrigin(0.5, 1).setScale(3).setAlpha(0.35);
     const burnout = game.over === 'burnout';
-    this.add.text(640, 90, burnout ? 'BURNOUT 🫠' : 'YOU SURVIVED THE WEEK 🎉', {
-      fontFamily: 'Arial Black, Arial', fontSize: '54px', color: burnout ? '#ff6b6b' : '#b9ff7a',
-    }).setOrigin(0.5);
-    this.add.text(640, 150, burnout ? 'Stress hit 100. Even LiveLarpers need a break.' : 'Friday, 2 AM. Somehow you juggled it all.', {
-      fontFamily: 'Segoe UI, Arial', fontSize: '22px', color: '#cdd6e6',
-    }).setOrigin(0.5);
+    const t = (x, y, s, size, color, origin = 0.5) => this.add.text(x, y, s, {
+      fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 12,
+    }).setOrigin(origin, 0.5);
+    t(640, 90, burnout ? 'BURNOUT' : 'WEEK SURVIVED!', 44, burnout ? '#ff6b6b' : '#b9ff7a');
+    t(640, 150, burnout ? 'STRESS HIT 100. EVEN LARPERS NEED SLEEP.' : 'FRIDAY 2 AM. YOU JUGGLED IT ALL.', 14, '#cdd6e6');
 
     const lines = DEADLINES.map((d) => {
       const v = game.deadlines[d.id];
-      const mark = v === true ? '✅' : v === false ? '❌' : '⏳';
-      return `${mark}  ${d.label}`;
+      return `${v === true ? '[OK]' : v === false ? '[X] ' : '[..]'} ${d.label.toUpperCase()}`;
     });
-    this.add.text(360, 230, ['Deadlines', '', ...lines].join('\n'), {
-      fontFamily: 'Segoe UI, Arial', fontSize: '22px', color: '#ffffff', lineSpacing: 8,
-    });
+    this.add.text(250, 230, ['DEADLINES', '', ...lines].join('\n'), { fontFamily: FONT, fontSize: '16px', color: '#ffffff', lineSpacing: 14 });
     this.add.text(700, 230, [
-      'Score', '',
-      `Deadlines met   ${result.met} × 100`,
-      `Avg plate level  +${Math.round(result.avgPlate)}`,
-      `Stress           −${Math.round(result.stress)}`,
+      'SCORE', '',
+      `MET     ${result.met} x 100`,
+      `PLATES  +${Math.round(result.avgPlate)}`,
+      `STRESS  -${Math.round(result.stress)}`,
       '',
-      `TOTAL  ${result.total}`,
-    ].join('\n'), { fontFamily: 'Consolas, monospace', fontSize: '22px', color: '#ffffff', lineSpacing: 8 });
+      `TOTAL   ${result.total}`,
+    ].join('\n'), { fontFamily: FONT, fontSize: '16px', color: '#ffffff', lineSpacing: 14 });
 
-    this.add.text(640, 640, 'Press SPACE to play again', {
-      fontFamily: 'Arial Black, Arial', fontSize: '26px', color: '#b9ff7a',
-    }).setOrigin(0.5);
+    const again = t(640, 640, 'PRESS SPACE TO PLAY AGAIN', 18, '#b9ff7a');
+    this.tweens.add({ targets: again, alpha: 0.3, yoyo: true, repeat: -1, duration: 600 });
     this.input.keyboard.once('keydown-SPACE', () => this.scene.start('Campus'));
   }
 }
