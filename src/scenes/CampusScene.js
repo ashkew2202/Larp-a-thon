@@ -322,7 +322,7 @@ export class CampusScene extends Phaser.Scene {
 
   // Campus map with auto-rickshaw fast travel (10 game minutes per ride).
   openMapView() {
-    if (this.mapOpen || this.activityOpen || this.inRoom || this.game_.over) return;
+    if (this.mapOpen || this.activityOpen || this.signOpen || this.game_.over) return;
     this.mapOpen = true;
     if (!this.mapImage) this.mapImage = this.textures.getBase64('world');
     const ICONS = { Library: '📚', FM: '🥪', 'Enter your room': '🛏', 'SAC Club Room': '🎭', ANC: '🍜', "C'not": '🛍' };
@@ -331,8 +331,10 @@ export class CampusScene extends Phaser.Scene {
       { label: 'Rotunda', icon: '⏰', x: 700, y: 362 },
     ];
     this.closeMap = openMap({
-      image: this.mapImage, worldW: WORLD_W, worldH: WORLD_H, player: this.player, places,
+      image: this.mapImage, worldW: WORLD_W, worldH: WORLD_H, places,
+      player: this.inRoom ? { x: 930, y: 482 } : this.player, // inside: you're at Krishna Bhawan
       onTravel: (p) => {
+        if (this.inRoom) this.leaveRoom();   // the auto picks you up outside Krishna
         this.player.setPosition(p.x, p.y + 4);
         this.game_.time += 10;
         this.updateCameraLean();

@@ -42,7 +42,7 @@ export class RoomScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '8px', color: '#ffe9a8', backgroundColor: '#00000088', padding: { x: 3, y: 2 },
     }).setOrigin(0.5, 1).setDepth(1000);
 
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,M,Q,ESC', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,M,Q,P,ESC', false);
     this.scene.bringToTop('Hud');
   }
 
@@ -84,6 +84,7 @@ export class RoomScene extends Phaser.Scene {
       if (Phaser.Input.Keyboard.JustDown(k.ESC)) this.use('door');
       if (Phaser.Input.Keyboard.JustDown(k.M)) this.campus.toggleMusic();
       if (Phaser.Input.Keyboard.JustDown(k.Q)) this.campus.tryDrink();
+      if (Phaser.Input.Keyboard.JustDown(k.P)) this.campus.startActivity('family');
     } else {
       this.prompt.setVisible(false);
     }

@@ -26,6 +26,15 @@ export class HudScene extends Phaser.Scene {
     this.clock = this.add.text((1060 + DX), 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
     this.clockSub = this.add.text((1060 + DX), 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
+    const callBtn = this.add.text((1124 + DX), 56, '[P] CALL HOME', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ff9fd0' }).setInteractive({ useHandCursor: true });
+    callBtn.on('pointerdown', () => this.scene.get('Campus').startActivity?.('family'));
+
+    // always-visible controls strip along the bottom
+    this.add.graphics().fillStyle(0x0e1320, 0.78).fillRect(0, 700, GW, 20);
+    this.add.text(GW / 2, 710, 'WASD WALK   E USE / ENTER   P CALL HOME   N MAP   Q LARP JUICE   M MUSIC   F FULLSCREEN', {
+      fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#cfd8ea',
+    }).setOrigin(0.5);
+
     const mapBtn = this.add.text((1060 + DX), 56, '[N] MAP', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ffd36b' }).setInteractive({ useHandCursor: true });
     mapBtn.on('pointerdown', () => this.scene.get('Campus').openMapView?.());
 
