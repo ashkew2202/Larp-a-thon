@@ -1,7 +1,7 @@
 // Vercel serverless function: POST /api/tutor { topic, prompt } -> tutor JSON.
 // The API key stays on the server (env GEMINI_API_KEY); the browser never sees it.
 import { GoogleGenAI } from '@google/genai';
-import { TUTOR_SCHEMA, buildTutorInput, validateTutorResponse, sanitizePrompt } from './tutorCore.js';
+import { TUTOR_SCHEMA, buildTutorInput, validateTutorResponse, sanitizePrompt } from '../src/logic/tutorCore.js';
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 

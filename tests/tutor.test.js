@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateTutorResponse, sanitizePrompt, buildTutorInput } from '../api/tutorCore.js';
+import { validateTutorResponse, sanitizePrompt, buildTutorInput } from '../src/logic/tutorCore.js';
 import { scorePrompt, fallbackFor } from '../src/logic/tutorFallback.js';
 import { TOPICS } from '../src/content/topics.js';
 

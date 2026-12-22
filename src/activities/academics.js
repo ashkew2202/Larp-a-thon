@@ -4,7 +4,7 @@ import { h, wait, pick } from './overlay.js';
 import { laptop, win } from './laptop.js';
 import { TOPICS } from '../content/topics.js';
 import { scorePrompt, fallbackFor } from '../logic/tutorFallback.js';
-import { validateTutorResponse } from '../../api/tutorCore.js';
+import { validateTutorResponse } from '../logic/tutorCore.js';
 
 let calls = 0;
 const MAX_CALLS = 20;
