@@ -115,10 +115,55 @@ function scheduleGrieg() {
   }
 }
 
-export const TRACKS = ['rave', 'grieg'];
-export const TRACK_NAMES = { rave: 'Original rave loop', grieg: 'In the Hall of the Mountain King (Grieg)' };
+// ---- Track 0: original calm lo-fi beat. 75 BPM, swung soft drums, warm
+// 7th chords with tremolo, round bass, vinyl crackle. Made to wind down to.
+const LOFI_BPM = 75, LOFI_STEP = 60 / LOFI_BPM / 4;
+const LOFI_CHORDS = [ // Fmaj7 - Em7 - Dm7 - Cmaj7 (+9ths)
+  [53, 57, 60, 64, 67], [52, 55, 59, 62, 66], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62],
+];
+const LOFI_MELODY = [76, null, 74, null, 72, null, null, 69, 71, null, 72, null, null, null, 67, null];
 
-export function startMusic(track = 'rave') {
+function keys(freq, t, dur, gain) { // soft electric-piano: sine + quiet octave, slow tremolo
+  const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), trem = ctx.createOscillator(), tg = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = freq; o2.type = 'triangle'; o2.frequency.value = freq * 2;
+  trem.frequency.value = 4.5; tg.gain.value = gain * 0.25; trem.connect(tg).connect(g.gain);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const og = ctx.createGain(); og.gain.value = 0.15; o2.connect(og).connect(g);
+  o.connect(g).connect(lofiBus);
+  for (const x of [o, o2, trem]) { x.start(t); x.stop(t + dur + 0.05); }
+}
+
+let lofiBus = null;
+function scheduleLofi() {
+  while (nextTime < ctx.currentTime + 0.25) {
+    const bar = Math.floor(step / 16), i = step % 16;
+    const chord = LOFI_CHORDS[bar % 4];
+    const swing = i % 2 ? LOFI_STEP * 0.18 : 0;           // lazy swung sixteenths
+    const t = nextTime + swing;
+    // soft kick on 1 and the "and" of 2, rimshot-ish snare on 2 and 4
+    if (i === 0 || i === 7 || (i === 10 && bar % 2)) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.15);
+      g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(g).connect(lofiBus); o.start(t); o.stop(t + 0.4);
+    }
+    if (i === 4 || i === 12) noise(t, 0.18, 0.05, 1800, 'bandpass');
+    if (i % 2 === 0) noise(t, 0.03, i % 4 ? 0.006 : 0.01, 7000);          // brushed hats
+    if (i === 0) for (const m of chord) keys(hz(m), t + Math.random() * 0.03, LOFI_STEP * 15, 0.028);
+    if (i === 8 && bar % 2) for (const m of chord.slice(1, 4)) keys(hz(m), t, LOFI_STEP * 7, 0.016);
+    if (i === 0 || i === 6 || i === 10) osc('sine', hz(chord[0] - 12 + (i === 10 ? 7 : 0)), t, LOFI_STEP * 5, 0.11, lofiBus);
+    const mel = LOFI_MELODY[i];
+    if (mel && bar % 4 >= 2) keys(hz(mel), t, LOFI_STEP * 3, 0.03);       // little melody every other phrase
+    if (Math.random() < 0.35) noise(nextTime + Math.random() * LOFI_STEP, 0.004, 0.02, 3000);  // vinyl crackle
+    nextTime += LOFI_STEP;
+    step++;
+  }
+}
+
+export const TRACKS = ['lofi', 'rave', 'grieg'];
+export const TRACK_NAMES = { lofi: 'Chill lo-fi beats', rave: 'Original rave loop', grieg: 'In the Hall of the Mountain King (Grieg)' };
+
+export function startMusic(track = 'lofi') {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0.7;
@@ -132,7 +177,10 @@ export function startMusic(track = 'rave') {
   if (timer) stopMusic();
   step = 0;
   nextTime = ctx.currentTime + 0.05;
-  if (track === 'grieg') { mk = { phrase: 0, note: 0, eighth: 0, bpm: 96, loop: 0 }; timer = setInterval(scheduleGrieg, 40); }
+  if (track === 'lofi') {
+    if (!lofiBus) { lofiBus = ctx.createGain(); lofiBus.gain.value = 0.9; const warm = ctx.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 1600; lofiBus.connect(warm).connect(master); }
+    timer = setInterval(scheduleLofi, 40);
+  } else if (track === 'grieg') { mk = { phrase: 0, note: 0, eighth: 0, bpm: 96, loop: 0 }; timer = setInterval(scheduleGrieg, 40); }
   else timer = setInterval(schedule, 40);
 }
 

@@ -22,7 +22,7 @@ Open the deployed link, or run it locally (below). Press **Space** on the title 
 | N | Campus map: click a place to take an auto there (10 game min) |
 | Q | Drink Larp Juice (when the can is full) |
 | Click a plate bar | While on Larp Juice: multitask that plate (up to 3) |
-| M | Music: original rave loop → "In the Hall of the Mountain King" (Grieg) → off (lowers stress) |
+| M | Music: chill lo-fi beats → original rave loop → "In the Hall of the Mountain King" (Grieg) → off (lowers stress) |
 | F | Fullscreen |
 | Esc | Leave the room / close a screen |
 
