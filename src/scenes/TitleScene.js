@@ -11,21 +11,22 @@ export class TitleScene extends Phaser.Scene {
 
     // world layer at 3x zoom (427x240 px of pixel art)
     const bg = this.add.image(0, 0, 'title_bg').setOrigin(0);
-    const tower = this.add.image(214, 207, 'tower').setOrigin(0.5, 1);
-    const hero = this.add.sprite(262, 236, 'p_down_0').setOrigin(0.5, 1).play('walk_down');
+    const tower = this.add.image(214, 215, 'tower').setOrigin(0.5, 1);
+    const rot = this.add.image(214, 240, 'rotunda').setOrigin(0.5, 1);
+    const hero = this.add.sprite(290, 240, 'p_down_0').setOrigin(0.5, 1).play('walk_down');
     hero.anims.timeScale = 0.6;
     const cam = this.cameras.main;
     cam.setZoom(3).centerOn(213.5, 120).setRoundPixels(true);
 
     // UI layer at 1x
-    const title = this.add.text(640, 70, 'LIVELARPER', {
-      fontFamily: FONT, fontSize: '56px', color: '#ffffff', stroke: '#1d2a4a', strokeThickness: 10,
+    const title = this.add.text(255, 110, 'LIVE\nLARPER', {
+      fontFamily: FONT, fontSize: '50px', color: '#ffffff', stroke: '#1d2a4a', strokeThickness: 10, align: 'center', lineSpacing: 10,
     }).setOrigin(0.5);
-    const sub = this.add.text(640, 130, 'JUGGLE YOUR BITS PILANI WEEK', {
-      fontFamily: FONT, fontSize: '16px', color: '#ffe9a8', stroke: '#1d2a4a', strokeThickness: 6,
+    const sub = this.add.text(1030, 110, 'JUGGLE YOUR\nBITS PILANI\nWEEK', {
+      fontFamily: FONT, fontSize: '18px', color: '#ffe9a8', stroke: '#1d2a4a', strokeThickness: 6, align: 'center', lineSpacing: 10,
     }).setOrigin(0.5);
     const help = this.add.text(24, 612, [
-      'WASD MOVE   E ACTIVITY   P CALL HOME',
+      'WASD MOVE  E ACTIVITY  P CALL HOME  M MUSIC',
       'Q LARP JUICE, THEN CLICK UP TO 3 PLATES',
     ].join('\n'), {
       fontFamily: FONT, fontSize: '10px', color: '#ffffff', backgroundColor: '#1d2a4add',
@@ -39,7 +40,7 @@ export class TitleScene extends Phaser.Scene {
     const ui = this.cameras.add(0, 0, 1280, 720);
     const uiObjs = [title, sub, help, start];
     cam.ignore(uiObjs);
-    ui.ignore([bg, tower, hero]);
+    ui.ignore([bg, tower, rot, hero]);
 
     const go = () => this.scene.start('Campus');
     this.input.keyboard.once('keydown-SPACE', go);

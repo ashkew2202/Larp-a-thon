@@ -6,8 +6,11 @@ import { speedMult } from '../logic/juice.js';
 import { score } from '../logic/score.js';
 import { DEADLINES } from '../logic/deadlines.js';
 import {
-  makeCharacterTextures, makeWorldTextures, drawClockHands, WORLD_W, WORLD_H, TOWER, PLACES, pathX,
+  makeCharacterTextures, makeWorldTextures, drawClockHands, WORLD_W, WORLD_H, TOWER, TOWER_FACE_DY, ROTUNDA,
+  PLACES, LANDMARKS, MEERA_GATE, npcRoutes,
 } from '../art/pixel.js';
+import { setMusic } from '../logic/game.js';
+import { startMusic, stopMusic } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
 
 const PARAMS = new URLSearchParams(location.search);
@@ -15,29 +18,26 @@ export const DEBUG = PARAMS.has('debug');
 const SPEED = Number(PARAMS.get('speed')) || 1;
 
 export const FONT = '"Press Start 2P", monospace';
-const ZOOM = 3;
-const WALK = 70; // world px per second
+const ZOOM = 2;
+const WALK = 80; // world px per second
 const TOP_PAD = 40;
 
 // Solid footprints the player cannot walk through (world px).
 const BLOCKS = [
-  { x: 0, y: 0, w: WORLD_W, h: 196 },        // main building + tower
-  { x: 40, y: 256, w: 220, h: 46 },          // Library wing
-  { x: 460, y: 256, w: 220, h: 46 },         // Lab wing
-  { x: 40, y: 438, w: 140, h: 50 },          // Bhawan
-  { x: 547, y: 452, w: 76, h: 36 },          // Rotunda
-  { x: 215, y: 516, w: 70, h: 40 },          // ANC kiosk
+  { x: 0, y: 0, w: WORLD_W, h: 230 },        // main building + tower
+  { x: 394, y: 232, w: 112, h: 38 },         // Rotunda
+  { x: 40, y: 368, w: 260, h: 46 },          // Library wing
+  { x: 600, y: 368, w: 260, h: 46 },         // Lab wing
+  { x: 40, y: 510, w: 140, h: 52 },          // Your Bhawan
+  { x: 610, y: 518, w: 100, h: 44 },         // SAC
+  { x: 744, y: 590, w: 156, h: 74 },         // Meera Bhawan + gate wall
+  { x: 230, y: 592, w: 72, h: 34 },          // ANC kiosk
+  { x: 400, y: 600, w: 100, h: 82 },         // Sharda Peeth
+  { x: 28, y: 680, w: 132, h: 28 },          // C'not shops
 ];
 
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
-// Points NPCs wander between (on paths).
-function walkPoints() {
-  const pts = [];
-  for (let y = 220; y < 590; y += 30) pts.push([pathX(y), y]);
-  for (let x = 40; x < 690; x += 60) { pts.push([x, 318]); pts.push([x, 506]); }
-  return pts;
-}
 
 export class CampusScene extends Phaser.Scene {
   constructor() { super('Campus'); }
@@ -58,7 +58,13 @@ export class CampusScene extends Phaser.Scene {
     this.add.image(0, 0, 'world').setOrigin(0).setDepth(0);
     this.towerImg = this.add.image(TOWER.cx, TOWER.baseY + 1, 'tower').setOrigin(0.5, 1).setDepth(TOWER.baseY);
     this.hands = this.add.graphics().setDepth(TOWER.baseY + 1);
-    this.clockCentre = { x: TOWER.cx, y: TOWER.baseY - 120 };
+    this.clockCentre = { x: TOWER.cx, y: TOWER.baseY + TOWER_FACE_DY };
+    this.add.image(ROTUNDA.cx, ROTUNDA.baseY + 1, 'rotunda').setOrigin(0.5, 1).setDepth(ROTUNDA.baseY);
+    for (const l of LANDMARKS) {
+      this.add.text(l.at[0], l.at[1], l.label, {
+        fontFamily: FONT, fontSize: '8px', color: '#fff4d6', backgroundColor: '#3a2a1acc', padding: { x: 3, y: 2 },
+      }).setOrigin(0.5).setDepth(3000);
+    }
 
     for (const p of PLACES) {
       this.add.text(p.sign[0], p.sign[1], p.label.toUpperCase(), {
@@ -68,19 +74,20 @@ export class CampusScene extends Phaser.Scene {
       z.on('pointerdown', () => this.onPlateClicked(p.plate));
     }
 
-    // NPC students
-    this.points = walkPoints();
+    // NPC students walk back and forth along paths only
+    const routes = npcRoutes();
     this.npcs = [];
-    for (let i = 0; i < 9; i++) {
-      const [x, y] = Phaser.Utils.Array.GetRandom(this.points);
-      const n = this.add.sprite(x, y, `npc${i % 7}_0`).setOrigin(0.5, 1);
-      n.play(`npc${i % 7}_walk`);
-      n.target = Phaser.Utils.Array.GetRandom(this.points);
+    for (let i = 0; i < 12; i++) {
+      const route = routes[i % routes.length];
+      const idx = Math.floor((i * 7) % route.length);
+      const n = this.add.sprite(route[idx][0], route[idx][1], `npc${i % 8}_0`).setOrigin(0.5, 1);
+      n.play(`npc${i % 8}_walk`);
+      n.route = route; n.idx = idx; n.dir = i % 2 ? 1 : -1; n.speed = 16 + (i % 4) * 3;
       this.npcs.push(n);
     }
 
     // player
-    this.player = this.add.sprite(360, 226, 'p_down_0').setOrigin(0.5, 1);
+    this.player = this.add.sprite(450, 300, 'p_down_0').setOrigin(0.5, 1);
     this.facing = 'down';
 
     // night: darkness over the world, then window/lamp lights on top
@@ -98,7 +105,9 @@ export class CampusScene extends Phaser.Scene {
     cam.setRoundPixels(true);
 
     // Keys: capture disabled so typing in activity panels still works.
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,J,I', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,M,J,I', false);
+    this.danger = document.getElementById('danger');
+    this.events.once('shutdown', () => { stopMusic(); this.danger?.classList.remove('on'); });
 
     this.scene.launch('Hud');
     this.events.once('shutdown', () => this.scene.stop('Hud'));
@@ -167,6 +176,7 @@ export class CampusScene extends Phaser.Scene {
     this.updateNight(hour, minute);
     this.movePlayer(realDt);
     this.moveNpcs(realDt);
+    this.updateDanger();
     this.updateJuice?.(realDt);
     this.updateInterruptions?.(realDt);
   }
@@ -188,9 +198,10 @@ export class CampusScene extends Phaser.Scene {
 
       const near = this.placeAt(p.x, p.y);
       this.prompt.setVisible(!!near);
-      if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 36));
+      if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
       if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.startActivity(near.plate);
       if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.startActivity('family');
+      if (Phaser.Input.Keyboard.JustDown(this.keys.M)) this.toggleMusic();
     } else {
       this.prompt.setVisible(false);
     }
@@ -204,20 +215,40 @@ export class CampusScene extends Phaser.Scene {
 
   // Near the tower the camera leans up so the whole Clock Tower shows under the HUD.
   updateCameraLean() {
-    const lean = Phaser.Math.Clamp(112 - (this.player.y - 226) * 0.9, 25, 112);
+    const lean = Phaser.Math.Clamp(130 - (this.player.y - 300), 30, 130);
     this.cameras.main.setFollowOffset(0, lean);
   }
 
   moveNpcs(dt) {
     for (const n of this.npcs) {
-      const [tx, ty] = n.target;
+      let next = n.idx + n.dir;
+      if (next < 0 || next >= n.route.length) { n.dir = -n.dir; next = n.idx + n.dir; }
+      const [tx, ty] = n.route[next];
       const dx = tx - n.x, dy = ty - n.y;
       const d = Math.hypot(dx, dy);
-      if (d < 2) { n.target = Phaser.Utils.Array.GetRandom(this.points); continue; }
-      n.x += (dx / d) * 22 * dt; n.y += (dy / d) * 22 * dt;
-      n.setFlipX(dx < 0);
+      if (d < 1) { n.idx = next; continue; }
+      const st = Math.min(d, n.speed * dt);
+      n.x += (dx / d) * st; n.y += (dy / d) * st;
+      if (Math.abs(dx) > 0.3) n.setFlipX(dx < 0);
       n.setDepth(n.y);
     }
+  }
+
+  toggleMusic() {
+    const on = !this.game_.music.on;
+    setMusic(this.game_, on);
+    if (on) { startMusic(); toast('🎧 Music on: stress eases a little (max 15 a day)', 'good'); }
+    else { stopMusic(); toast('🎧 Music off'); }
+  }
+
+  // Getting close to Meera Bhawan turns the screen red with a danger warning.
+  updateDanger() {
+    const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, MEERA_GATE.x, MEERA_GATE.y);
+    const level = Phaser.Math.Clamp(1 - (d - 30) / 110, 0, 1);
+    if (!this.danger) return;
+    this.danger.style.setProperty('--danger', level.toFixed(2));
+    this.danger.classList.toggle('on', level > 0);
+    this.danger.classList.toggle('max', level > 0.75);
   }
 
   updateNight(hour, minute) {

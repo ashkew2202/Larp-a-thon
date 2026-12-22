@@ -45,3 +45,14 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #0e1320; fon
 .quizq .opt { display: block; width: 100%; text-align: left; margin: 4px 0; }
 .opt.right { background: #2f7d4f !important; }
 .opt.wrong { background: #8a2f3a !important; }
+
+/* Meera Bhawan danger warning */
+#danger { position: absolute; inset: 0; pointer-events: none; z-index: 15; opacity: 0; transition: opacity .15s;
+  background: radial-gradient(ellipse at center, rgba(255,0,0,calc(var(--danger,0)*.25)) 30%, rgba(200,0,0,calc(var(--danger,0)*.75)) 100%);
+  display: flex; align-items: flex-start; justify-content: center; }
+#danger.on { opacity: 1; }
+#danger.max { animation: dangerPulse .5s steps(2) infinite; }
+.dangerText { margin-top: 120px; font-family: 'Press Start 2P', monospace; font-size: 30px; color: #fff; text-align: center;
+  text-shadow: 4px 4px 0 #7a0000; line-height: 1.6; opacity: var(--danger, 0); }
+.dangerText span { font-size: 16px; }
+@keyframes dangerPulse { 0% { filter: brightness(1); } 100% { filter: brightness(1.6); } }

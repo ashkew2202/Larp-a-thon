@@ -55,7 +55,7 @@ export class HudScene extends Phaser.Scene {
 
     const { label } = toDayTime(game.time);
     this.clock.setText(label);
-    this.clockSub.setText(game.juice.active ? '🧃 LARP JUICE ACTIVE' : 'Week 1 at BITS');
+    this.clockSub.setText(game.juice.active ? 'LARP JUICE!' : game.music.on ? `MUSIC -${Math.round(15 - game.music.relief)} LEFT` : 'M: MUSIC');
 
     // can: dark green body, fill shows meter
     const j = game.juice;
