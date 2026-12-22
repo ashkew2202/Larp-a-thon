@@ -9,7 +9,7 @@ import { FONT } from './CampusScene.js';
 const HUD_H = 74;
 const WALK = 70;
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
-const inSpot = (s, x, y) => Math.abs(x - s.x) <= s.w / 2 && Math.abs(y - s.y) <= s.h / 2;
+const inSpot = (s, x, y) => Math.abs(x - s.x) <= s.w / 2 + 18 && Math.abs(y - s.y) <= s.h / 2 + 20; // generous
 
 export class RoomScene extends Phaser.Scene {
   constructor() { super('Room'); }
@@ -35,14 +35,18 @@ export class RoomScene extends Phaser.Scene {
 
     this.player = this.add.sprite(396, 150, 'p_down_0').setOrigin(0.5, 1);
     this.facing = 'down';
+    for (const sp of SPOTS) {
+      const m = this.add.ellipse(sp.x, sp.y, Math.max(40, sp.w * 0.6), 12, 0xffd36b, 0.3).setStrokeStyle(2, 0xfff1b0, 0.9);
+      this.tweens.add({ targets: m, alpha: 0.3, scaleX: 1.15, scaleY: 1.15, yoyo: true, repeat: -1, duration: 700 });
+    }
     this.prompt = this.add.text(0, 0, '', {
-      fontFamily: FONT, fontSize: '8px', color: '#ffffff', backgroundColor: '#000000aa', padding: { x: 3, y: 2 },
+      fontFamily: FONT, fontSize: '8px', color: '#1b1430', backgroundColor: '#ffd36b', padding: { x: 5, y: 4 },
     }).setOrigin(0.5, 1).setDepth(1000).setVisible(false);
     this.add.text(ROOM_W / 2, ROOM_H - 6, 'KRISHNA BHAWAN  ·  YOUR ROOM', {
       fontFamily: FONT, fontSize: '8px', color: '#ffe9a8', backgroundColor: '#00000088', padding: { x: 3, y: 2 },
     }).setOrigin(0.5, 1).setDepth(1000);
 
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,M,Q,P,ESC', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,M,Q,P,ESC', false);
     this.scene.bringToTop('Hud');
   }
 
@@ -79,8 +83,8 @@ export class RoomScene extends Phaser.Scene {
 
       const spot = SPOTS.find((s) => inSpot(s, p.x, p.y));
       this.prompt.setVisible(!!spot);
-      if (spot) this.prompt.setText(spot.label).setPosition(Math.round(p.x), Math.round(p.y - 44));
-      if (spot && Phaser.Input.Keyboard.JustDown(k.E)) this.use(spot.id);
+      if (spot) this.prompt.setText(spot.label.replace('E: ', '[E] ')).setPosition(Math.round(p.x), Math.round(p.y - 44));
+      if (spot && (Phaser.Input.Keyboard.JustDown(k.E) || Phaser.Input.Keyboard.JustDown(k.SPACE))) this.use(spot.id);
       if (Phaser.Input.Keyboard.JustDown(k.ESC)) this.use('door');
       if (Phaser.Input.Keyboard.JustDown(k.M)) this.campus.toggleMusic();
       if (Phaser.Input.Keyboard.JustDown(k.Q)) this.campus.tryDrink();

@@ -110,8 +110,14 @@ export class CampusScene extends Phaser.Scene {
     this.lights = this.add.image(0, 0, 'lights').setOrigin(0).setDepth(5001).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
 
     this.prompt = this.add.text(0, 0, '', {
-      fontFamily: FONT, fontSize: '8px', color: '#ffffff', backgroundColor: '#000000bb', padding: { x: 3, y: 2 },
+      fontFamily: FONT, fontSize: '10px', color: '#1b1430', backgroundColor: '#ffd36b', padding: { x: 5, y: 4 },
     }).setOrigin(0.5, 1).setDepth(6000);
+    this.tweens.add({ targets: this.prompt, scale: 1.12, yoyo: true, repeat: -1, duration: 420, ease: 'Sine.easeInOut' });
+    // glowing ground markers: stand here and press E
+    for (const p of PLACES) {
+      const m = this.add.ellipse(p.zone.x, p.zone.y, Math.max(46, p.zone.w * 0.7), 16, 0xffd36b, 0.35).setDepth(2).setStrokeStyle(2, 0xfff1b0, 0.9);
+      this.tweens.add({ targets: m, alpha: 0.35, scaleX: 1.15, scaleY: 1.15, yoyo: true, repeat: -1, duration: 700 });
+    }
 
     const cam = this.cameras.main;
     cam.setZoom(ZOOM).setBounds(0, -TOP_PAD, WORLD_W, WORLD_H + TOP_PAD).startFollow(this.player, true, 0.12, 0.12);
@@ -120,7 +126,7 @@ export class CampusScene extends Phaser.Scene {
     cam.setRoundPixels(true);
 
     // Keys: capture disabled so typing in activity panels still works.
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,M,N,J,I', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,P,Q,M,N,J,I', false);
     this.danger = document.getElementById('danger');
     this.input.keyboard.on('keydown-N', () => { if (!this.mapOpen) this.openMapView(); });
     this.events.once('shutdown', () => { stopMusic(); this.danger?.classList.remove('on'); });
@@ -143,7 +149,8 @@ export class CampusScene extends Phaser.Scene {
   }
 
   placeAt(px, py) {
-    return PLACES.find((p) => Math.abs(px - p.zone.x) <= p.zone.w / 2 && Math.abs(py - p.zone.y) <= p.zone.h / 2);
+    // generous trigger area around each place (easier to hit than the marker itself)
+    return PLACES.find((p) => Math.abs(px - p.zone.x) <= p.zone.w / 2 + 26 && Math.abs(py - p.zone.y) <= p.zone.h / 2 + 30);
   }
 
   blocked(x, y) {
@@ -256,10 +263,11 @@ export class CampusScene extends Phaser.Scene {
       const sign = WARNING_SIGNS.find((s) => Math.hypot(p.x - s.x, p.y - s.y) < 30);
       const near = sign ? null : this.placeAt(p.x, p.y);
       this.prompt.setVisible(!!near || !!sign);
-      if (sign) this.prompt.setText('E: READ SIGN').setPosition(Math.round(p.x), Math.round(p.y - 46));
-      if (sign && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.readSign(sign);
-      if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
-      if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
+      const useKey = Phaser.Input.Keyboard.JustDown(this.keys.E) || Phaser.Input.Keyboard.JustDown(this.keys.SPACE);
+      if (sign) this.prompt.setText('[E] READ SIGN').setPosition(Math.round(p.x), Math.round(p.y - 46));
+      if (sign && useKey) this.readSign(sign);
+      if (near) this.prompt.setText(`[E] ${near.label.toUpperCase()}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
+      if (near && useKey) {
         if (near.plate === 'room') this.enterRoom(); else this.startActivity(near.plate, near.label);
       }
       if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.startActivity('family');
