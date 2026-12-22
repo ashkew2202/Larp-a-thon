@@ -53,6 +53,12 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && req.query?.probe && keyOf()) {
     // TEMPORARY timing probe: how long does Gemini really take here? Reports timings only.
     const ai = new GoogleGenAI({ apiKey: keyOf() });
+    if (req.query.probe === 'all') {
+      const all = []; for await (const x of await ai.models.list({ config: { pageSize: 100 } })) all.push(x);
+      const names = all.filter((x) => (x.supportedActions || []).includes('generateContent')).map((x) => x.name.replace(/^models\//, '')).filter((n) => /^gemini-.*flash/.test(n) && !/image|tts|audio|live|embed/.test(n));
+      const one = async (n) => { const t = Date.now(); try { const r = await Promise.race([ai.models.generateContent({ model: n, contents: 'Reply with the word OK.', config: { thinkingConfig: thinkingFor(n) } }), new Promise((_, rej) => setTimeout(() => rej(new Error('8 s timeout')), 8000))]); return { n, ms: Date.now() - t, ok: !!r?.text }; } catch (e) { return { n, ms: Date.now() - t, err: short(e).slice(0, 90) }; } };
+      return res.status(200).json(await Promise.all(names.map(one)));
+    }
     const models = await modelsFor(ai);
     const time = async (label, fn) => { const t = Date.now(); try { const r = await fn(); return { label, ms: Date.now() - t, ok: true, finish: r?.candidates?.[0]?.finishReason, chars: (r?.text || '').length }; } catch (e) { return { label, ms: Date.now() - t, ok: false, err: short(e) }; } };
     const m = models[Number(req.query.m || 0)] || models[0];
