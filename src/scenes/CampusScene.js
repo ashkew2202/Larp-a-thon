@@ -150,9 +150,11 @@ export class CampusScene extends Phaser.Scene {
   // --- your room (Krishna Bhawan) ----------------------------------------------
 
   enterRoom() {
-    if (this.inRoom) return;
+    if (this.inRoom || this.time.now < (this.roomCooldown || 0)) return;
+    if (this.scene.isActive('Room')) return;
     this.inRoom = true;
     this.player.setVisible(false);
+    this.roomOpenedAt = this.time.now;
     this.scene.launch('Room');
   }
 
@@ -160,7 +162,10 @@ export class CampusScene extends Phaser.Scene {
     if (!this.inRoom) return;
     this.scene.stop('Room');
     this.inRoom = false;
+    this.roomCooldown = this.time.now + 600;
     this.player.setVisible(true);
+    this.player.y = 506; // step out onto the path, off the door spot
+    this.facing = 'down';
     this.input.keyboard.resetKeys();
   }
 
@@ -211,6 +216,11 @@ export class CampusScene extends Phaser.Scene {
       toast(`☀️ ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][day]} begins`, 'good');
     }
     this.updateNight(hour, minute);
+    // self-heal: never stay frozen if the room closed without telling us
+    if (this.inRoom && !this.scene.isActive('Room') && this.time.now > (this.roomOpenedAt || 0) + 500) {
+      this.inRoom = false;
+      this.player.setVisible(true);
+    }
     this.movePlayer(realDt);
     this.moveNpcs(realDt);
     this.updateDanger();
