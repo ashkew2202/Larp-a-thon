@@ -93,7 +93,7 @@ export class CampusScene extends Phaser.Scene {
     for (let i = 0; i < 26; i++) {
       const route = routes[i % routes.length];
       const idx = Math.floor((i * 7) % route.length);
-      // about 1 in 4 students, at random: purple hair, all black
+      // about 1 in 4 students, at random: purple hair, dark skin
       const v = Math.random() < 0.25 ? 8 + (Math.random() < 0.5 ? 0 : 1) : i % 8;
       const n = this.add.sprite(route[idx][0], route[idx][1], `npc${v}_0`).setOrigin(0.5, 1);
       n.play(`npc${v}_walk`);
