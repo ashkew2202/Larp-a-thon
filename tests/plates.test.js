@@ -7,16 +7,16 @@ test('plates start at 70', () => {
   assert.deepEqual(Object.values(p), [70, 70, 70, 70, 70, 70]);
   assert.deepEqual(Object.keys(p), ['academics', 'dev', 'club', 'family', 'fun', 'sleep']);
 });
-test('an hour of decay lowers sleep by 7', () => {
+test('an hour of decay lowers sleep by 3.5', () => {
   const p = createPlates();
   decayPlates(p, 60, { funLow: false });
-  assert.equal(p.sleep, 63);
+  assert.equal(p.sleep, 66.5);
 });
 test('low fun multiplies other decay by 1.5 but not fun itself', () => {
   const p = createPlates();
   decayPlates(p, 60, { funLow: true });
-  assert.equal(p.academics, 61);
-  assert.equal(p.fun, 65);
+  assert.equal(p.academics, 65.5);
+  assert.equal(p.fun, 67.5);
 });
 test('a plate decayed past 0 is reported as crashed and clamped', () => {
   const p = createPlates();

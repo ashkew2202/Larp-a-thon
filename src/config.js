@@ -10,7 +10,7 @@ export const PLATE_INFO = {
   sleep:     { label: 'Sleep', icon: '😴', place: 'Bhawan' },
 };
 
-export const DECAY_PER_GAME_HOUR = { academics: 6, dev: 5, club: 3, family: 4, fun: 5, sleep: 7 };
+export const DECAY_PER_GAME_HOUR = { academics: 3, dev: 2.5, club: 1.5, family: 2, fun: 2.5, sleep: 3.5 }; // halved after playtest: bars drained too fast
 
 export const DAY_GAME_MINUTES = 1080; // 8:00 AM -> 2:00 AM
 export const DAY_REAL_SECONDS = 60;
