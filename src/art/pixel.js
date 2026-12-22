@@ -517,9 +517,8 @@ const BBV = [290, 830, 440, 950];       // Birla Balika Vidyapeeth
 export const PLACES = [
   { plate: 'academics', label: 'Library', zone: { x: 1135, y: 242, w: 110, h: 20 }, sign: [1135, 160] },
   { plate: 'fun', label: 'FM', zone: { x: 1260, y: 242, w: 70, h: 20 }, sign: [1260, 178] },
-  { plate: 'dev', label: 'Desk', zone: { x: 895, y: 482, w: 64, h: 22 }, sign: [895, 502] },
+  { plate: 'room', label: 'Enter your room', zone: { x: 930, y: 482, w: 130, h: 22 }, sign: [930, 502] },
   { plate: 'club', label: 'SAC Club Room', zone: { x: 220, y: 654, w: 120, h: 22 }, sign: [220, 506] },
-  { plate: 'sleep', label: 'Bed', zone: { x: 965, y: 482, w: 64, h: 22 }, sign: [965, 502] },
   { plate: 'fun', label: 'ANC', zone: { x: 1330, y: 704, w: 90, h: 16 }, sign: [1330, 640] },
   { plate: 'fun', label: "C'not", zone: { x: 1115, y: 1238, w: 150, h: 18 }, sign: [1115, 1170] },
 ];

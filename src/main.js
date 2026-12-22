@@ -2,6 +2,7 @@ import { TitleScene } from './scenes/TitleScene.js';
 import { CampusScene } from './scenes/CampusScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { EndScene } from './scenes/EndScene.js';
+import { RoomScene } from './scenes/RoomScene.js';
 
 function fit() {
   const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720, 1.25);
@@ -23,6 +24,6 @@ Promise.race([
     backgroundColor: '#0e1320',
     pixelArt: true,
     roundPixels: true,
-    scene: [TitleScene, CampusScene, HudScene, EndScene],
+    scene: [TitleScene, CampusScene, HudScene, RoomScene, EndScene],
   });
 });

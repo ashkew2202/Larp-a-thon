@@ -132,6 +132,23 @@ export class CampusScene extends Phaser.Scene {
     if (this.tryLink) this.tryLink(plate);
   }
 
+  // --- your room (Krishna Bhawan) ----------------------------------------------
+
+  enterRoom() {
+    if (this.inRoom) return;
+    this.inRoom = true;
+    this.player.setVisible(false);
+    this.scene.launch('Room');
+  }
+
+  leaveRoom() {
+    if (!this.inRoom) return;
+    this.scene.stop('Room');
+    this.inRoom = false;
+    this.player.setVisible(true);
+    this.input.keyboard.resetKeys();
+  }
+
   // --- activities ----------------------------------------------------------
 
   async startActivity(plate) {
@@ -177,7 +194,7 @@ export class CampusScene extends Phaser.Scene {
     const game = this.game_;
     const p = this.player;
     let moving = false;
-    if (!this.activityOpen) {
+    if (!this.activityOpen && !this.inRoom) {
       const { x, y } = this.axis();
       const len = Math.hypot(x, y) || 1;
       const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt;
@@ -191,7 +208,9 @@ export class CampusScene extends Phaser.Scene {
       const near = this.placeAt(p.x, p.y);
       this.prompt.setVisible(!!near);
       if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
-      if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.startActivity(near.plate);
+      if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
+        if (near.plate === 'room') this.enterRoom(); else this.startActivity(near.plate);
+      }
       if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.startActivity('family');
       if (Phaser.Input.Keyboard.JustDown(this.keys.M)) this.toggleMusic();
     } else {
@@ -272,6 +291,7 @@ export class CampusScene extends Phaser.Scene {
     this.finished = true;
     this.closeActivity?.();
     const game = this.game_;
+    if (this.inRoom) this.leaveRoom();
     setTimeout(() => this.scene.start('End', { game, result: score(game) }), 600);
   }
 }
