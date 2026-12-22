@@ -13,6 +13,7 @@ import { setMusic } from '../logic/game.js';
 import { startMusic, stopMusic } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
 import { installJuice } from './juiceFx.js';
+import { pickThought, thoughtInterval } from '../logic/thoughts.js';
 
 const PARAMS = new URLSearchParams(location.search);
 export const DEBUG = PARAMS.has('debug');
@@ -188,6 +189,7 @@ export class CampusScene extends Phaser.Scene {
     this.movePlayer(realDt);
     this.moveNpcs(realDt);
     this.updateDanger();
+    this.updateThoughts(realDt);
     this.updateJuice?.(realDt);
     this.updateInterruptions?.(realDt);
   }
@@ -244,6 +246,30 @@ export class CampusScene extends Phaser.Scene {
       n.x += (dx / d) * st; n.y += (dy / d) * st;
       if (Math.abs(dx) > 0.3) n.setFlipX(dx < 0);
       n.setDepth(n.y);
+    }
+  }
+
+  // Reminder thoughts above your head as plates run low.
+  updateThoughts(dt) {
+    const el = this.thoughtEl || (this.thoughtEl = document.getElementById('thought'));
+    if (!el) return;
+    this.thoughtShow = Math.max(0, (this.thoughtShow || 0) - dt);
+    this.thoughtWait = (this.thoughtWait ?? 3) - dt;
+    if (this.activityOpen || this.game_.over) { el.classList.remove('on'); return; }
+    if (this.thoughtWait <= 0) {
+      const t = pickThought(this.game_.plates, this.thoughtN = (this.thoughtN || 0) + 1);
+      if (t) {
+        el.textContent = t.text;
+        el.classList.toggle('urgent', t.urgent);
+        this.thoughtShow = t.urgent ? 3 : 2.6;
+        this.thoughtWait = this.thoughtShow + thoughtInterval(this.game_.plates[t.plate]);
+      } else this.thoughtWait = 2;
+    }
+    el.classList.toggle('on', this.thoughtShow > 0);
+    if (this.thoughtShow > 0) {
+      const { x, y } = this.playerScreenPos();
+      el.style.left = `${Math.round(x)}px`;
+      el.style.top = `${Math.round(y - 84)}px`;
     }
   }
 
