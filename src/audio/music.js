@@ -110,6 +110,8 @@ export function startMusic() {
   timer = setInterval(schedule, 25);
 }
 
+export const isMusicOn = () => !!timer;
+
 export function stopMusic() {
   clearInterval(timer); timer = null;
 }

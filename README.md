@@ -17,14 +17,18 @@ Open the deployed link, or run it locally (below). Press **Space** on the title 
 | Key | Action |
 |---|---|
 | WASD / arrows | Walk |
-| E | Use the place you're standing at (or read a sign) |
+| E / Space | Use the place you're standing at (or read a sign). Glowing yellow rings mark every spot |
 | P | Call home (Family) |
 | N | Campus map: click a place to take an auto there (10 game min) |
 | Q | Drink Larp Juice (when the can is full) |
 | Click a plate bar | While on Larp Juice: multitask that plate (up to 3) |
 | M | Music on/off: an original hardcore track (lowers stress) |
 | F | Fullscreen |
-| Esc | Leave the room / close a screen |
+| Esc | Leave the room, close a screen, or leave an activity early (✕ LEAVE; no points) |
+
+On a **phone or tablet** you get a joystick and buttons instead (play it sideways).
+
+A **How to Play** screen comes up before Monday. Survive the week and the **end credits** roll in your room, with a post-credits scene.
 
 ## Where to go
 
@@ -42,6 +46,10 @@ a green three-armed monster: everything speeds up and you can link up to 3 plate
 themselves. Then you crash.
 
 Stay away from Meera Bhawan and Birla Balika Vidyapeeth.
+
+## Media
+
+Screenshots, alert GIFs and a 1-minute playthrough video (with sound) are in [`media/`](media).
 
 ## Run locally
 

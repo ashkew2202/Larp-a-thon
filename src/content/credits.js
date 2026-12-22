@@ -1,5 +1,5 @@
 // End credits: every role goes to the one person who did it all.
-export const CREDIT_NAME = 'ANSH KEALRAMANI';
+export const CREDIT_NAME = 'ANSH KEWALRAMANI';
 
 // Each credit plays over a moment in the room. focus = where the camera looks,
 // pose = what you are doing there.

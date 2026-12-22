@@ -257,3 +257,34 @@ body.touch .panel button, body.touch .laptop button { min-height: 44px; }
   background: #3a1f3a; color: #ffd0e0; border: 3px solid #0b0816; box-shadow: 0 0 0 2px #a0507a; padding: 8px 10px; cursor: pointer; }
 #overlay .act-close:hover { background: #5a2a50; color: #fff; }
 body.touch #overlay .act-close { font-size: 12px; padding: 12px 14px; }
+
+/* LARP MODE! sign when you drink the juice */
+#larpSign { position: absolute; left: 60%; top: 46%; z-index: 30; pointer-events: none; text-align: center; white-space: nowrap;
+  font-family: 'Press Start 2P', monospace; font-size: 76px; color: #b9ff7a; letter-spacing: 4px;
+  text-shadow: 6px 6px 0 #0b3a0b, -3px -3px 0 #0b3a0b, 3px -3px 0 #0b3a0b, -3px 3px 0 #0b3a0b, 0 0 40px #8cff3f;
+  animation: larpSlam 2.4s ease-out forwards; }
+#larpSign .bang { display: inline-block; color: #ffd36b; font-size: 96px; margin: 0 18px; animation: larpBang .25s steps(2) infinite; }
+#larpSign small { display: block; margin-top: 18px; font-size: 16px; color: #fff; letter-spacing: 2px; text-shadow: 3px 3px 0 #0b3a0b; }
+@keyframes larpSlam {
+  0% { transform: translate(-50%, -50%) scale(3) rotate(-8deg); opacity: 0; }
+  12% { transform: translate(-50%, -50%) scale(.9) rotate(3deg); opacity: 1; }
+  20% { transform: translate(-50%, -50%) scale(1.08) rotate(-2deg); }
+  28%, 80% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.15) rotate(-3deg); opacity: 0; }
+}
+@keyframes larpBang { 50% { transform: scale(1.25) rotate(12deg); } }
+
+/* LARP MODE cut-in: banner + giant monster sliding in from the left */
+#larpCut { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+#larpCut .stripe { position: absolute; left: -10%; right: -10%; top: 26%; height: 44%; transform: skewY(-6deg);
+  background: linear-gradient(90deg, rgba(20,80,20,.92), rgba(40,140,30,.85) 60%, rgba(20,80,20,.0));
+  border-top: 6px solid #b9ff7a; border-bottom: 6px solid #b9ff7a; animation: cutStripe 2.4s ease-out forwards; }
+#larpCut .hero { position: absolute; left: 3%; bottom: 4%; height: 82%; image-rendering: pixelated;
+  filter: drop-shadow(10px 10px 0 rgba(0,0,0,.45)) drop-shadow(0 0 24px #8cff3f); animation: cutHero 2.4s cubic-bezier(.2,.9,.25,1) forwards; }
+@keyframes cutStripe { 0% { transform: skewY(-6deg) translateX(-110%); } 14%, 82% { transform: skewY(-6deg) translateX(0); opacity: 1; } 100% { transform: skewY(-6deg) translateX(40%); opacity: 0; } }
+@keyframes cutHero {
+  0% { transform: translateX(-120%) rotate(-6deg); }
+  16% { transform: translateX(6%) rotate(2deg); }
+  24%, 80% { transform: translateX(0) rotate(0); opacity: 1; }
+  100% { transform: translateX(-120%); opacity: 0; }
+}

@@ -10,7 +10,7 @@ import {
   PLACES, LANDMARKS, MEERA_GATE, BBV, npcRoutes, BLOCK_RECTS,
 } from '../art/pixel.js';
 import { setMusic } from '../logic/game.js';
-import { startMusic, stopMusic, TRACKS, TRACK_NAMES } from '../audio/music.js';
+import { startMusic, stopMusic, isMusicOn, TRACKS, TRACK_NAMES } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
 import { installJuice } from './juiceFx.js';
 import { createOverlay } from '../activities/overlay.js';
@@ -29,7 +29,7 @@ const overlay = createOverlay(document.getElementById('overlay'), {
   dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
 });
 // Esc leaves the open activity (no points), like its LEAVE button
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.isOpen()) overlay.close(); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.isOpen()) overlay.close(); }, true); // capture: the tutor's textarea stops key events
 import { pickThought, thoughtInterval } from '../logic/thoughts.js';
 
 const PARAMS = new URLSearchParams(location.search);
@@ -132,7 +132,9 @@ export class CampusScene extends Phaser.Scene {
     this.danger = document.getElementById('danger');
     window.__started = true;
     this.input.keyboard.on('keydown-N', () => { if (!this.mapOpen) this.openMapView(); });
-    this.events.once('shutdown', () => { stopMusic(); this.danger?.classList.remove('on'); });
+    // the music keeps playing through the end screen and credits (and into the next game)
+    this.events.once('shutdown', () => { this.danger?.classList.remove('on'); });
+    if (isMusicOn()) { this.musicTrack = TRACKS[0]; setMusic(this.game_, true); }
 
     this.scene.launch('Hud');
     this.events.once('shutdown', () => this.scene.stop('Hud'));
@@ -252,7 +254,7 @@ export class CampusScene extends Phaser.Scene {
     const game = this.game_;
     const p = this.player;
     let moving = false;
-    if (!this.activityOpen && !this.inRoom && !this.mapOpen && !this.signOpen) {
+    if (!this.activityOpen && !this.inRoom && !this.mapOpen && !this.signOpen && !this.transforming) {
       const { x, y } = this.axis();
       const len = Math.hypot(x, y) || 1;
       const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt;
