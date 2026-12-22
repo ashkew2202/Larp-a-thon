@@ -134,10 +134,14 @@ function drawPlayer(g, dir, step) {
 const NPC_JACKETS = [0x3c6fd1, 0xd18a3c, 0x5b9c6a, 0x8a5bd1, 0xd14f7a, 0x5a5a66, 0x2f8f8a, 0xc9b23a];
 const NPC_SKINS = [0xc68c63, 0xa8754f, 0xe0b48f, 0x8d5a3b, 0xf0c8a8];
 // NPC students: 16x34 canvas, ~32 px tall (about 0.8x the player).
+// Variants 8-9: purple hair, all-black outfit (short spiky / long).
+export const NPC_VARIANTS = 10;
+const isPurple = (v) => v >= 8;
 function drawNpc(g, v, step) {
-  const j = NPC_JACKETS[v % NPC_JACKETS.length], s = NPC_SKINS[v % NPC_SKINS.length];
+  const purple = isPurple(v);
+  const j = purple ? 0x16161c : NPC_JACKETS[v % NPC_JACKETS.length], s = NPC_SKINS[v % NPC_SKINS.length];
   const a = step === 1 ? -1 : 0, b = step === 2 ? -1 : 0;
-  const pants = v % 3 === 0 ? 0x3b3b48 : v % 3 === 1 ? 0x2a3a5c : 0x6b5a45;
+  const pants = purple ? 0x0c0c10 : v % 3 === 0 ? 0x3b3b48 : v % 3 === 1 ? 0x2a3a5c : 0x6b5a45;
   g.fillStyle(0x000000, 0.25).fillRect(4, 32, 8, 2);
   R(g, pants, 5, 21, 3, 9 + a); R(g, pants, 9, 21, 3, 9 + b);
   R(g, 0x2a2a2a, 5, 30 + a, 3, 2); R(g, 0x2a2a2a, 9, 30 + b, 3, 2);
@@ -145,12 +149,16 @@ function drawNpc(g, v, step) {
   g.fillStyle(0xffffff, 0.15).fillRect(4, 11, 1, 11);
   R(g, j, 2, 12 + a, 2, 8); R(g, j, 13, 12 + b, 2, 8);
   R(g, s, 2, 20 + a, 2, 2); R(g, s, 13, 20 + b, 2, 2);
-  if (v % 4 === 1) R(g, 0x8a3b2b, 12, 12, 3, 7);
+  if (v % 4 === 1 && !purple) R(g, 0x8a3b2b, 12, 12, 3, 7);
+  if (purple) { R(g, 0x2a2a34, 8, 11, 1, 11); R(g, 0x3a3a46, 4, 21, 9, 1); } // zip + hem
   R(g, s, 7, 9, 3, 2);
   R(g, s, 5, 2, 7, 8); g.fillStyle(0x000000, 0.12).fillRect(11, 3, 1, 7);
-  const hair = v % 3 === 0 ? 0x1a1410 : 0x2a1e18;
+  const hair = purple ? 0x8b2fe0 : v % 3 === 0 ? 0x1a1410 : 0x2a1e18;
   R(g, hair, 5, 1, 7, 2); R(g, hair, 4, 2, 1, 4);
-  if (v % 2) { R(g, hair, 4, 2, 1, 9); R(g, hair, 12, 2, 1, 9); }
+  if (purple) {
+    R(g, 0xc58bff, 6, 1, 3, 1); R(g, 0xc58bff, 10, 0, 1, 1); R(g, hair, 6, 0, 1, 1); R(g, hair, 9, 0, 2, 1); R(g, hair, 12, 2, 1, 3); // spikes + shine
+    if (v === 9) { R(g, hair, 4, 2, 1, 10); R(g, hair, 12, 2, 1, 10); R(g, 0x5a1d99, 4, 10, 1, 2); R(g, 0x5a1d99, 12, 10, 1, 2); }
+  } else if (v % 2) { R(g, hair, 4, 2, 1, 9); R(g, hair, 12, 2, 1, 9); }
   R(g, 0x1a1410, 6, 5); R(g, 0x1a1410, 10, 5); R(g, 0x8a5a4a, 7, 8, 3, 1);
 }
 
@@ -177,13 +185,13 @@ export function makeCharacterTextures(scene) {
   for (const dir of ['down', 'up', 'side']) {
     for (const s of [0, 1, 2]) bake(scene, `p_${dir}_${s}`, 20, 42, (g) => drawPlayer(g, dir, s));
   }
-  for (let v = 0; v < 8; v++) for (const s of [0, 1, 2]) bake(scene, `npc${v}_${s}`, 16, 34, (g) => drawNpc(g, v, s));
+  for (let v = 0; v < NPC_VARIANTS; v++) for (const s of [0, 1, 2]) bake(scene, `npc${v}_${s}`, 16, 34, (g) => drawNpc(g, v, s));
   for (const s of [0, 1]) bake(scene, `monster_${s}`, 28, 46, (g) => drawMonster(g, s));
   const A = scene.anims;
   for (const dir of ['down', 'up', 'side']) {
     if (!A.exists(`walk_${dir}`)) A.create({ key: `walk_${dir}`, frames: [1, 0, 2, 0].map((s) => ({ key: `p_${dir}_${s}` })), frameRate: 8, repeat: -1 });
   }
-  for (let v = 0; v < 8; v++) {
+  for (let v = 0; v < NPC_VARIANTS; v++) {
     if (!A.exists(`npc${v}_walk`)) A.create({ key: `npc${v}_walk`, frames: [1, 0, 2, 0].map((s) => ({ key: `npc${v}_${s}` })), frameRate: 6, repeat: -1 });
   }
   if (!A.exists('monster_stomp')) A.create({ key: 'monster_stomp', frames: [{ key: 'monster_0' }, { key: 'monster_1' }], frameRate: 6, repeat: -1 });

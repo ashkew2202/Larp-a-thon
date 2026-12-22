@@ -90,11 +90,13 @@ export class CampusScene extends Phaser.Scene {
     // NPC students walk back and forth along paths only
     const routes = npcRoutes();
     this.npcs = [];
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 26; i++) {
       const route = routes[i % routes.length];
       const idx = Math.floor((i * 7) % route.length);
-      const n = this.add.sprite(route[idx][0], route[idx][1], `npc${i % 8}_0`).setOrigin(0.5, 1);
-      n.play(`npc${i % 8}_walk`);
+      // about 1 in 4 students, at random: purple hair, all black
+      const v = Math.random() < 0.25 ? 8 + (Math.random() < 0.5 ? 0 : 1) : i % 8;
+      const n = this.add.sprite(route[idx][0], route[idx][1], `npc${v}_0`).setOrigin(0.5, 1);
+      n.play(`npc${v}_walk`);
       n.route = route; n.idx = idx; n.dir = i % 2 ? 1 : -1; n.speed = 16 + (i % 4) * 3;
       this.npcs.push(n);
     }
