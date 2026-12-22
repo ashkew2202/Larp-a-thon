@@ -75,7 +75,13 @@ AI provider: **Google Gemini** (user's choice), called only from the serverless 
 | ANC | 🎮 Fun | Low Fun makes all other plates decay faster |
 | Your Bhawan | 😴 Sleep | Low Sleep makes you walk slower and activities harder |
 
-Also on the map for flavour: Clock Tower (central hub). Builder may add a few more named buildings.
+**The BITS Clock Tower must be visibly in the picture** (user requirement):
+- It stands at the centre of the campus map as the hub, drawn tall and recognisable (tall tower, clock face
+  near the top, sandstone/cream colour), larger than the other buildings.
+- It appears on the **title screen** behind the LiveLarper logo.
+- Its clock face shows the live in-game time on the map. *(builder's call; HUD clock also stays)*
+
+Builder may add a few more named buildings.
 
 ### Plates
 - Each plate has a level 0–100 that decays over time (per-plate rate). HUD shows all six as bars with a
