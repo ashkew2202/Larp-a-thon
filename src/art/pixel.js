@@ -518,7 +518,7 @@ const BBV = [290, 830, 440, 950];       // Birla Balika Vidyapeeth
 export const PLACES = [
   { plate: 'academics', label: 'Library', zone: { x: 1135, y: 242, w: 110, h: 20 }, sign: [1135, 160] },
   { plate: 'fun', label: 'FM', zone: { x: 1260, y: 242, w: 70, h: 20 }, sign: [1260, 178] },
-  { plate: 'room', label: 'Enter your room', zone: { x: 930, y: 482, w: 130, h: 22 }, sign: [930, 502] },
+  { plate: 'room', label: 'Enter your room', zone: { x: 930, y: 482, w: 130, h: 22 }, sign: [930, 494] },
   { plate: 'club', label: 'SAC Club Room', zone: { x: 220, y: 654, w: 120, h: 22 }, sign: [220, 506] },
   { plate: 'fun', label: 'ANC', zone: { x: 1330, y: 704, w: 90, h: 16 }, sign: [1330, 640] },
   { plate: 'fun', label: "C'not", zone: { x: 1486, y: 1052, w: 140, h: 18 }, sign: [1486, 990] },
@@ -527,7 +527,7 @@ export const PLACES = [
 export const LANDMARKS = [
   { label: 'ROTUNDA', at: [700, 254] },
   { label: 'RAM', at: [470, 340] }, { label: 'KRISHNA (YOU)', at: [930, 340] }, { label: 'NAB', at: [700, 408] }, { label: 'BUDH', at: [460, 508] },
-  { label: 'GANDHI', at: [940, 508] }, { label: 'MALVIYA', at: [240, 288] },
+  { label: 'GANDHI', at: [940, 528] }, { label: 'MALVIYA', at: [240, 288] },
   { label: 'VISHVAKARMA', at: [1180, 278] }, { label: 'BHAGIRATH', at: [1180, 438] },
   { label: 'SHANKAR', at: [1205, 758] }, { label: 'VYAS', at: [1205, 918] },
   { label: 'GANDHI STATUE', at: [450, 760] }, { label: 'PATEL STATUE', at: [950, 760] },

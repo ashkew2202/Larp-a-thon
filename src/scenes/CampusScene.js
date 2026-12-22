@@ -12,6 +12,7 @@ import {
 import { setMusic } from '../logic/game.js';
 import { startMusic, stopMusic } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
+import { installJuice } from './juiceFx.js';
 
 const PARAMS = new URLSearchParams(location.search);
 export const DEBUG = PARAMS.has('debug');
@@ -39,6 +40,7 @@ export class CampusScene extends Phaser.Scene {
     this.game_ = createGame();
     this.registry.set('game', this.game_);
     if (DEBUG) window.__campus = this;
+    this.debug = DEBUG;
     this.activityOpen = false;
     this.lastDay = 0;
     this.finished = false;
@@ -129,7 +131,7 @@ export class CampusScene extends Phaser.Scene {
 
   // Click on a building or HUD bar: link it while on juice.
   onPlateClicked(plate) {
-    if (this.tryLink) this.tryLink(plate);
+    if (this.tryLink) this.tryLink(plate === 'room' ? 'dev' : plate);
   }
 
   // --- your room (Krishna Bhawan) ----------------------------------------------
@@ -295,3 +297,5 @@ export class CampusScene extends Phaser.Scene {
     setTimeout(() => this.scene.start('End', { game, result: score(game) }), 600);
   }
 }
+
+installJuice(CampusScene);

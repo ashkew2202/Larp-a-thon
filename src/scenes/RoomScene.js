@@ -41,7 +41,7 @@ export class RoomScene extends Phaser.Scene {
       fontFamily: FONT, fontSize: '8px', color: '#ffe9a8', backgroundColor: '#00000088', padding: { x: 3, y: 2 },
     }).setOrigin(0.5, 1).setDepth(1000);
 
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,M,ESC', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,M,Q,ESC', false);
     this.scene.bringToTop('Hud');
   }
 
@@ -82,11 +82,15 @@ export class RoomScene extends Phaser.Scene {
       if (spot && Phaser.Input.Keyboard.JustDown(k.E)) this.use(spot.id);
       if (Phaser.Input.Keyboard.JustDown(k.ESC)) this.use('door');
       if (Phaser.Input.Keyboard.JustDown(k.M)) this.campus.toggleMusic();
+      if (Phaser.Input.Keyboard.JustDown(k.Q)) this.campus.tryDrink();
     } else {
       this.prompt.setVisible(false);
     }
-    if (moving) p.play(`walk_${this.facing}`, true);
+    const j = this.campus.game_.juice;
+    if (j.active) p.play('monster_stomp', true);
+    else if (moving) p.play(`walk_${this.facing}`, true);
     else { p.stop(); p.setTexture(`p_${this.facing}_0`); }
+    if (!j.active && j.crashRemaining > 0) p.setTint(0x8f8fb8); else p.clearTint();
     p.setDepth(p.y);
     if (this.campus.game_.over) this.scene.stop();
   }

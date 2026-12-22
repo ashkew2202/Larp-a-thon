@@ -25,6 +25,9 @@ export class HudScene extends Phaser.Scene {
     this.clock = this.add.text(1060, 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
     this.clockSub = this.add.text(1060, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
+    // Larp Juice links: glowing green lines from you to each linked bar
+    this.linkG = this.add.graphics().setDepth(-1);
+
     // Larp Juice can
     this.canG = this.add.graphics();
     this.canLabel = this.add.text(1238, 62, '', { fontFamily: '"Press Start 2P"', fontSize: '7px', color: '#b9ff7a' }).setOrigin(0.5);
@@ -56,6 +59,25 @@ export class HudScene extends Phaser.Scene {
     const { label } = toDayTime(game.time);
     this.clock.setText(label);
     this.clockSub.setText(game.juice.active ? 'LARP JUICE!' : game.music.on ? `MUSIC -${Math.round(15 - game.music.relief)} LEFT` : 'M: MUSIC');
+
+    // green multitask lines from the player up to each linked bar
+    const lg = this.linkG.clear();
+    const campus = this.scene.get('Campus');
+    if (game.juice.links.length && campus?.playerScreenPos) {
+      const from = campus.playerScreenPos();
+      for (const p of game.juice.links) {
+        const tx = this.bars[p].x + BAR_W / 2, ty = 76;
+        const wob = Math.sin(time / 90 + tx) * 6;
+        const mx = (from.x + tx) / 2 + wob, my = (from.y + ty) / 2 - 30;
+        const curve = new Phaser.Curves.QuadraticBezier(new Phaser.Math.Vector2(from.x, from.y), new Phaser.Math.Vector2(mx, my), new Phaser.Math.Vector2(tx, ty));
+        const pts = curve.getPoints(24);
+        lg.lineStyle(10, 0x39d353, 0.18).strokePoints(pts);
+        lg.lineStyle(4, 0x8cff3f, 0.55).strokePoints(pts);
+        lg.lineStyle(2, 0xeaffd0, 1).strokePoints(pts);
+        const t = (time / 600) % 1, q = curve.getPoint(t);
+        lg.fillStyle(0xffffff, 1).fillCircle(q.x, q.y, 3);
+      }
+    }
 
     // can: dark green body, fill shows meter
     const j = game.juice;
