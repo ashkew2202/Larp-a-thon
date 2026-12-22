@@ -4,12 +4,14 @@ import { HudScene } from './scenes/HudScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import { RoomScene } from './scenes/RoomScene.js';
 
-// Fill the browser window at 16:9, whatever its size (letterboxed, never cropped).
+// Fill the entire browser window, edge to edge (stretches slightly if the
+// window isn't 16:9; F for fullscreen gives an exact fit on a 16:9 screen).
 function fit() {
   const vw = window.visualViewport?.width || window.innerWidth;
   const vh = window.visualViewport?.height || window.innerHeight;
-  const s = Math.floor(Math.min(vw / 1280, vh / 720) * 1000) / 1000;
-  document.getElementById('stage').style.setProperty('--scale', s.toFixed(3));
+  const st = document.getElementById('stage').style;
+  st.setProperty('--sx', (vw / 1280).toFixed(4));
+  st.setProperty('--sy', (vh / 720).toFixed(4));
 }
 window.addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
