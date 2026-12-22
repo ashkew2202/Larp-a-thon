@@ -1,6 +1,7 @@
 import { PLATES, PLATE_INFO, WARN } from '../config.js';
 import { toDayTime } from '../logic/clock.js';
 import { GW, DX } from '../screen.js';
+import { IS_TOUCH } from '../ui/touch.js';
 
 const BAR_W = 128;
 const SHORT = { academics: 'ACADS', dev: 'DEV', club: 'CLUB', family: 'FAMILY', fun: 'FUN', sleep: 'SLEEP' };
@@ -14,24 +15,24 @@ export class HudScene extends Phaser.Scene {
     PLATES.forEach((p, i) => {
       const x = 14 + i * 148;
       const label = this.add.text(x, 8, `${PLATE_INFO[p].icon} ${SHORT[p]}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#dfe6f3',
+        fontFamily: '"Press Start 2P"', fontSize: IS_TOUCH ? '12px' : '9px', color: '#dfe6f3',
       });
       const g = this.add.graphics();
       const hit = this.add.zone(x + BAR_W / 2, 37, BAR_W + 10, 60).setInteractive({ useHandCursor: true });
       hit.on('pointerdown', () => this.scene.get('Campus').onPlateClicked(p));
       this.bars[p] = { x, g, label };
     });
-    this.stressLabel = this.add.text((910 + DX), 8, 'STRESS', { fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#ffb4b4' });
+    this.stressLabel = this.add.text((910 + DX), 8, 'STRESS', { fontFamily: '"Press Start 2P"', fontSize: IS_TOUCH ? '12px' : '9px', color: '#ffb4b4' });
     this.stressG = this.add.graphics();
-    this.clock = this.add.text((1060 + DX), 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
+    this.clock = this.add.text((1060 + DX), 10, '', { fontFamily: '"Press Start 2P"', fontSize: IS_TOUCH ? '15px' : '13px', color: '#ffffff' });
     this.clockSub = this.add.text((1060 + DX), 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
     const callBtn = this.add.text((1124 + DX), 56, '[P] CALL HOME', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ff9fd0' }).setInteractive({ useHandCursor: true });
     callBtn.on('pointerdown', () => this.scene.get('Campus').startActivity?.('family'));
 
     // always-visible controls strip along the bottom
-    this.add.graphics().fillStyle(0x0e1320, 0.78).fillRect(0, 700, GW, 20);
-    this.add.text(GW / 2, 710, 'WASD WALK   E USE / ENTER   P CALL HOME   N MAP   Q LARP JUICE   M MUSIC   F FULLSCREEN', {
+    if (!IS_TOUCH) this.add.graphics().fillStyle(0x0e1320, 0.78).fillRect(0, 700, GW, 20);
+    if (!IS_TOUCH) this.add.text(GW / 2, 710, 'WASD WALK   E USE / ENTER   P CALL HOME   N MAP   Q LARP JUICE   M MUSIC   F FULLSCREEN', {
       fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#cfd8ea',
     }).setOrigin(0.5);
 

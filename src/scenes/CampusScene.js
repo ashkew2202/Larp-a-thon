@@ -128,6 +128,7 @@ export class CampusScene extends Phaser.Scene {
     // Keys: capture disabled so typing in activity panels still works.
     this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,P,Q,M,N,J,I', false);
     this.danger = document.getElementById('danger');
+    window.__started = true;
     this.input.keyboard.on('keydown-N', () => { if (!this.mapOpen) this.openMapView(); });
     this.events.once('shutdown', () => { stopMusic(); this.danger?.classList.remove('on'); });
 

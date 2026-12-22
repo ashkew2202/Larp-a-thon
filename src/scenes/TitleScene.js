@@ -1,6 +1,7 @@
 import { makeTitleTextures, makeTowerTexture, makeCharacterTextures } from '../art/pixel.js';
 import { FONT } from './CampusScene.js';
 import { GW, DX } from '../screen.js';
+import { IS_TOUCH } from '../ui/touch.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -25,14 +26,17 @@ export class TitleScene extends Phaser.Scene {
     const sub = this.add.text(1030 + DX, 110, 'JUGGLE YOUR\nBITS PILANI\nWEEK', {
       fontFamily: FONT, fontSize: '18px', color: '#ffe9a8', stroke: '#1d2a4a', strokeThickness: 6, align: 'center', lineSpacing: 10,
     }).setOrigin(0.5);
-    const help = this.add.text(24, 612, [
-      'WASD MOVE  E ACTIVITY  P CALL HOME  M MUSIC',
+    const help = this.add.text(24, IS_TOUCH ? 200 : 612, (IS_TOUCH ? [
+      'JOYSTICK MOVE   E USE   HOME CALL FAMILY',
+      'MAP TRAVEL   JUICE BOOST, THEN TAP 3 PLATES',
+    ] : [
+      'WASD MOVE  E ACTIVITY  P CALL HOME  N MAP  M MUSIC',
       'Q LARP JUICE, THEN CLICK UP TO 3 PLATES',
-    ].join('\n'), {
+    ]).join('\n'), {
       fontFamily: FONT, fontSize: '10px', color: '#ffffff', backgroundColor: '#1d2a4add',
       padding: { x: 10, y: 10 }, lineSpacing: 8,
     });
-    const start = this.add.text(1050 + DX, 650, 'PRESS SPACE', {
+    const start = this.add.text(IS_TOUCH ? GW / 2 : 1050 + DX, IS_TOUCH ? 560 : 650, IS_TOUCH ? 'TAP TO START' : 'PRESS SPACE', {
       fontFamily: FONT, fontSize: '22px', color: '#b9ff7a', stroke: '#1d2a4a', strokeThickness: 8,
     }).setOrigin(0.5);
     this.tweens.add({ targets: start, alpha: 0.3, yoyo: true, repeat: -1, duration: 600 });

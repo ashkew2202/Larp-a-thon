@@ -4,6 +4,9 @@ import { HudScene } from './scenes/HudScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import { RoomScene } from './scenes/RoomScene.js';
 import { GW, GH } from './screen.js';
+import { installTouch, IS_TOUCH } from './ui/touch.js';
+
+installTouch();
 
 // Scale evenly to fit the window (no stretching). GW already matches the
 // window's shape, so this fills the screen; F toggles fullscreen.
