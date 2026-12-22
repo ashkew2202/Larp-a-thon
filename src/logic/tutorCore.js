@@ -60,11 +60,37 @@ export function pickModels(models = [], preferred = '') {
     .filter((x) => !x.supportedActions || x.supportedActions.includes('generateContent'))
     .map((x) => String(x.name || '').replace(/^models\//, ''))
     .filter((n) => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|thinking|embed|exp/.test(n));
-  const rank = (n) => [-ver(n), /preview/.test(n) ? 1 : 0, /lite/.test(n) ? 0 : 1, n.length];
+  // Lite models first: the newest full flash models are the busiest (503 "high demand", or no answer at all).
+  const rank = (n) => [/preview/.test(n) ? 1 : 0, -ver(n), n.length];
   const cmp = (a, b) => { const ra = rank(a), rb = rank(b); for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i]; return 0; };
   const sorted = names.sort(cmp);
-  const stable = sorted.filter((n) => !/preview/.test(n));
-  const picks = [preferred, ...stable.slice(0, 2), ...sorted.filter((n) => /preview/.test(n)).slice(0, 1), ...stable.slice(2)];
-  const out = [...new Set(picks.filter(Boolean))].slice(0, 3);
-  return out.length >= (preferred ? 2 : 1) ? out : [...new Set([preferred, ...out, ...FALLBACK_MODELS].filter(Boolean))].slice(0, 3);
+  const lite = sorted.filter((n) => /lite/.test(n) && !/preview/.test(n));
+  const flash = sorted.filter((n) => !/lite/.test(n) && !/preview/.test(n));
+  const preview = sorted.filter((n) => /preview/.test(n));
+  const picks = [preferred, ...lite.slice(0, 2), ...flash.slice(0, 1), ...preview.slice(0, 1), ...lite.slice(2), ...flash.slice(1)];
+  const out = [...new Set(picks.filter(Boolean))].slice(0, 4);
+  return out.length >= (preferred ? 2 : 1) ? out : [...new Set([preferred, ...out, ...FALLBACK_MODELS].filter(Boolean))].slice(0, 4);
+}
+
+// Try models in order, but don't wait on a slow one: if no answer comes within
+// staggerMs, or the current one fails, start the next alongside it. The first
+// answer wins. Rejects (with every reason in e.errors) when all fail or totalMs passes.
+export function hedge(starters, staggerMs, totalMs) {
+  return new Promise((resolve, reject) => {
+    const errors = []; let next = 0, running = 0, done = false, stagger;
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(stagger); clearTimeout(total); fn(v); };
+    const fail = () => { const e = new Error('all models failed'); e.errors = errors; finish(reject, e); };
+    const launch = () => {
+      if (done) return;
+      clearTimeout(stagger);
+      if (next >= starters.length) { if (!running) fail(); return; }
+      const i = next++; running++;
+      Promise.resolve().then(starters[i]).then((value) => finish(resolve, { value, index: i }), (err) => {
+        running--; errors[i] = String(err?.message || err); launch();
+      });
+      if (next < starters.length) stagger = setTimeout(launch, staggerMs);
+    };
+    const total = setTimeout(() => { errors.push(`out of time after ${totalMs} ms`); fail(); }, totalMs);
+    launch();
+  });
 }
