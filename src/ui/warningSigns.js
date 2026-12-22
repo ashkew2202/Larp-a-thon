@@ -1,12 +1,7 @@
-// "Do not go there" signboards around Birla Balika Vidyapeeth and Meera Bhawan.
+// One "do not go there" signboard on the road to Meera Bhawan.
 // Walk up and press E for a close-up.
 export const WARNING_SIGNS = [
-  { x: 474, y: 778, style: 'red', title: 'BEWARE', lines: ['MEERA BHAWAN AHEAD'] },
-  { x: 300, y: 818, style: 'yellow', title: 'CAUTION', lines: ['MEERA BHAWAN AHEAD', 'HOSTEL WARDEN ON PATROL'] },
-  { x: 274, y: 935, style: 'wood', title: 'TURN BACK', lines: ['MEERA BHAWAN AHEAD', 'ANC IS THE OTHER WAY'] },
-  { x: 474, y: 935, style: 'red', title: 'BEWARE', lines: ['MEERA BHAWAN AHEAD', 'GUARD DOGS ON DUTY'] },
-  { x: 365, y: 990, style: 'yellow', title: 'LAST WARNING', lines: ['MEERA BHAWAN AHEAD', 'NO ENTRY FOR BOYS'] },
-  { x: 274, y: 1062, style: 'wood', title: 'YOU WERE WARNED', lines: ['THIS IS MEERA BHAWAN', 'GO BACK TO KRISHNA'] },
+  { x: 474, y: 990, style: 'red', title: 'BEWARE', lines: ['MEERA BHAWAN AHEAD'] },
 ];
 
 const STYLES = {
@@ -36,7 +31,7 @@ export function makeSignTexture(scene) {
 
 export function openSignCard(sign, onClose) {
   const root = document.getElementById('signView');
-  root.innerHTML = `<div class="sign-card"><div class="sign-board ${sign.style}"><div class="sign-title">${sign.style === 'yellow' ? '⚠' : sign.style === 'wood' ? '' : '⛔'} ${sign.title} ${sign.style === 'yellow' ? '⚠' : sign.style === 'wood' ? '' : '⛔'}</div>${sign.lines.map((l) => `<div class="sign-line">${l}</div>`).join('')}<div class="sign-foot">— CHIEF WARDEN, MEERA BHAWAN</div></div><div class="sign-posts"><i></i><i></i></div><div class="sign-hint">E / Esc to step back</div></div>`;
+  root.innerHTML = `<div class="sign-card"><div class="sign-board ${sign.style}"><div class="sign-title">${sign.style === 'yellow' ? '⚠' : sign.style === 'wood' ? '' : '⛔'} ${sign.title} ${sign.style === 'yellow' ? '⚠' : sign.style === 'wood' ? '' : '⛔'}</div>${sign.lines.map((l) => `<div class="sign-line">${l}</div>`).join('')}</div><div class="sign-posts"><i></i><i></i></div><div class="sign-hint">E / Esc to step back</div></div>`;
   root.hidden = false;
   const close = () => { root.hidden = true; root.innerHTML = ''; window.removeEventListener('keydown', key, true); onClose(); };
   const key = (e) => { if (['Escape', 'e', 'E'].includes(e.key)) { e.stopPropagation(); close(); } };
