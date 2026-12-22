@@ -289,50 +289,6 @@ function wing(g, x0, x1, baseY, lights) {
   R(g, P.sandDD, x0, baseY - 1, x1 - x0, 1);
 }
 
-function ell(g, c, cx, cy, rx, ry) {
-  for (let dy = -ry; dy <= ry; dy++) {
-    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
-    R(g, c, cx - half, cy + dy, half * 2 + 1, 1);
-  }
-}
-
-// The Rotunda: the big round open circle in front of the clock tower: paved
-// ring, white curb, lawn with radial paths and flower rings, central fountain.
-function rotundaCircle(g, rand, lamps) {
-  const { cx, cy, rx, ry } = ROTUNDA;
-  ell(g, P.pathD, cx, cy, rx + 2, ry + 2);
-  ell(g, P.path, cx, cy, rx, ry);
-  for (let a = 0; a < Math.PI * 2; a += Math.PI / 36) {          // paving joints
-    R(g, P.pathL, cx + Math.cos(a) * (rx - 5), cy + Math.sin(a) * (ry - 4));
-  }
-  ell(g, P.creamL, cx, cy, rx - 11, ry - 9);                      // white curb
-  ell(g, P.creamDD, cx, cy + 1, rx - 12, ry - 10);
-  ell(g, P.grass, cx, cy, rx - 13, ry - 11);
-  for (let i = 0; i < 260; i++) {
-    const a = rand() * Math.PI * 2, t = Math.sqrt(rand());
-    R(g, rand() < 0.5 ? P.grassD : P.grassL, cx + Math.cos(a) * t * (rx - 14), cy + Math.sin(a) * t * (ry - 12));
-  }
-  for (let k = 0; k < 8; k++) {                                   // radial paths
-    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-    for (let t = 0.22; t < 1; t += 0.02) {
-      const x = cx + Math.cos(a) * t * (rx - 13), y = cy + Math.sin(a) * t * (ry - 11);
-      R(g, P.path, x - 1, y - 1, 3, 2);
-    }
-  }
-  for (let a = 0; a < Math.PI * 2; a += Math.PI / 40) {           // flower ring
-    const c = [0xffd23f, 0xff6b6b, 0xffffff, 0xff9f1c][Math.floor(rand() * 4)];
-    R(g, c, cx + Math.cos(a) * (rx - 30), cy + Math.sin(a) * (ry - 23), 2, 1);
-  }
-  ell(g, P.hedge, cx, cy, 24, 17); ell(g, P.hedgeL, cx, cy - 1, 23, 15);
-  ell(g, P.creamL, cx, cy, 16, 11); ell(g, P.creamDD, cx, cy + 1, 15, 10);   // fountain
-  ell(g, P.water, cx, cy, 13, 9); ell(g, 0x7cc0e6, cx - 3, cy - 2, 6, 3);
-  R(g, P.creamL, cx - 2, cy - 7, 4, 7); R(g, 0xbfe6ff, cx - 1, cy - 12, 2, 5);
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    lamp(g, Math.round(cx + Math.cos(a) * (rx + 5)), Math.round(cy + Math.sin(a) * (ry + 4)), lamps);
-  }
-}
-
 // (old domed-hall rotunda, unused)
 function rotunda(g, cx, baseY, lights) {
   const w = 104;
@@ -527,48 +483,153 @@ function sacBig(g, x0, x1, baseY, lights) {
 }
 
 // ---------------------------------------------------------------- the campus
+// Layout follows the BITS Pilani aerial map (north = main building at the top).
 
-export const WORLD_W = 960;
-export const WORLD_H = 800;
-export const TOWER = { cx: 480, baseY: 225 };
-export const ROTUNDA = { cx: 480, cy: 292, rx: 82, ry: 60 }; // big open circle in front of the tower
-export const MEERA_GATE = { x: 850, y: 778 };
+export const WORLD_W = 1400;
+export const WORLD_H = 1080;
+export const TOWER = { cx: 700, baseY: 225 };
+export const ROTUNDA = { cx: 700, cy: 292, rx: 82, ry: 60 };
+export const MEERA_GATE = { x: 600, y: 1000 };
+const ROAD_Y = 720;                      // the Gandhi Statue - Patel Statue road
+const GANDHI_C = [450, 728], PATEL_C = [950, 728], ANC_C = [1220, 728];
 
-// The snake path: an S-curve from the Rotunda circle down between the wings.
-export const SNAKE_TOP = 350, SNAKE_BOTTOM = 690;
-export const snakeX = (y) => 480 + Math.round(46 * Math.sin((y - SNAKE_TOP) / 36));
+// The snake path: winds south through the long garden from the Rotunda to the road.
+export const SNAKE_TOP = 350, SNAKE_BOTTOM = ROAD_Y;
+export const snakeX = (y) => 700 + Math.round(40 * Math.sin((y - SNAKE_TOP) / 34));
+
+// Hostels and blocks (top-down quadrangles), [x0, y0, x1, y1].
+const QUADS = {
+  ram: [400, 352, 540, 470], budh: [380, 520, 540, 690],
+  krishna: [860, 352, 1000, 470], gandhi: [860, 520, 1020, 690],
+  malviya: [160, 300, 320, 420], vk: [1090, 290, 1270, 400], bhagirath: [1090, 450, 1270, 560],
+  shankar: [1000, 770, 1150, 890], vyas: [1190, 790, 1370, 900],
+};
+const NAB_L = [575, 420, 635, 470], NAB_R = [765, 420, 825, 470];
+const SAC = [110, 520, 330, 640];
+const MEERA = [520, 950, 680, 1040];
+const BBV = [290, 830, 440, 950];       // Birla Balika Vidyapeeth
 
 // Interaction zones (where you stand) and sign positions, in world px.
 export const PLACES = [
-  { plate: 'academics', label: 'Library', zone: { x: 361, y: 652, w: 70, h: 22 }, sign: [361, 584] },
-  { plate: 'dev', label: 'Lab', zone: { x: 599, y: 652, w: 70, h: 22 }, sign: [599, 584] },
-  { plate: 'club', label: 'SAC Club Room', zone: { x: 835, y: 484, w: 80, h: 24 }, sign: [835, 400] },
-  { plate: 'sleep', label: 'Your Bhawan', zone: { x: 130, y: 484, w: 90, h: 24 }, sign: [130, 406] },
-  { plate: 'fun', label: 'ANC', zone: { x: 156, y: 574, w: 80, h: 24 }, sign: [156, 512] },
-  { plate: 'fun', label: 'IC', zone: { x: 810, y: 574, w: 90, h: 24 }, sign: [810, 514] },
-  { plate: 'fun', label: 'FM', zone: { x: 665, y: 774, w: 60, h: 24 }, sign: [665, 720] },
-  { plate: 'fun', label: "C'not", zone: { x: 95, y: 774, w: 120, h: 24 }, sign: [95, 718] },
-  { plate: 'fun', label: 'Redi', zone: { x: 232, y: 500, w: 30, h: 24 }, sign: [232, 462] },
+  { plate: 'academics', label: 'Library', zone: { x: 470, y: 242, w: 90, h: 20 }, sign: [470, 196] },
+  { plate: 'dev', label: 'NAB Lab', zone: { x: 605, y: 482, w: 70, h: 22 }, sign: [605, 408] },
+  { plate: 'club', label: 'SAC Club Room', zone: { x: 220, y: 654, w: 120, h: 22 }, sign: [220, 506] },
+  { plate: 'sleep', label: 'Budh Bhawan (you)', zone: { x: 460, y: 702, w: 110, h: 18 }, sign: [460, 506] },
+  { plate: 'fun', label: 'ANC', zone: { x: 1220, y: 704, w: 90, h: 16 }, sign: [1220, 640] },
+  { plate: 'fun', label: "C'not", zone: { x: 1315, y: 1058, w: 140, h: 20 }, sign: [1315, 990] },
 ];
 
 export const LANDMARKS = [
-  { label: 'ROTUNDA', at: [480, 254] },
-  { label: 'SNAKE PATH', at: [540, 372] },
-  { label: 'SHARDA PEETH', at: [480, 664] },
-  { label: 'MEERA BHAWAN', at: [850, 692] },
+  { label: 'ROTUNDA', at: [700, 254] },
+  { label: 'RAM', at: [470, 340] }, { label: 'KRISHNA', at: [930, 340] },
+  { label: 'GANDHI', at: [940, 508] }, { label: 'MALVIYA', at: [240, 288] },
+  { label: 'VISHVAKARMA', at: [1180, 278] }, { label: 'BHAGIRATH', at: [1180, 438] },
+  { label: 'SHANKAR', at: [1075, 758] }, { label: 'VYAS', at: [1280, 778] },
+  { label: 'GANDHI STATUE', at: [450, 760] }, { label: 'PATEL STATUE', at: [950, 760] },
+  { label: 'SARASWATI TEMPLE', at: [860, 900] }, { label: 'MEERA BHAWAN', at: [600, 936] },
+  { label: 'FOOTBALL', at: [1290, 930] },
 ];
 
-// Routes NPCs walk back and forth along (all on paths).
+// Routes NPCs walk back and forth along (all on roads/paths).
 export function npcRoutes() {
   const snake = [];
   for (let y = SNAKE_TOP; y <= SNAKE_BOTTOM; y += 6) snake.push([snakeX(y), y]);
-  for (let y = SNAKE_BOTTOM; y <= 694; y += 6) snake.push([480, y]);
-  const roadA = [], roadB = [], west = [], east = [];
-  for (let x = 30; x <= 930; x += 30) { roadA.push([x, 325]); roadB.push([x, 667]); }
-  for (let y = 325; y <= 667; y += 14) { west.push([257, y]); east.push([707, y]); }
-  const plaza = [];
-  for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 16) plaza.push([ROTUNDA.cx + Math.cos(a) * (ROTUNDA.rx - 5), ROTUNDA.cy + 4 + Math.sin(a) * (ROTUNDA.ry - 5)]);
-  return [snake, roadA, roadB, west, east, plaza, snake.slice().reverse(), roadB.slice().reverse(), roadA.slice().reverse()];
+  const road = [], front = [], west = [], east = [], south = [], east2 = [];
+  for (let x = 20; x <= 1380; x += 30) road.push([x, ROAD_Y + 8]);
+  for (let x = 360; x <= 1040; x += 30) front.push([x, 236]);
+  for (let y = 236; y <= ROAD_Y; y += 16) { west.push([357, y]); east.push([1047, y]); }
+  for (let y = ROAD_Y + 8; y <= 1060; y += 16) south.push([457, y]);
+  for (let y = ROAD_Y + 8; y <= 1000; y += 16) east2.push([957, y]);
+  const ring = [];
+  for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 16) ring.push([ROTUNDA.cx + Math.cos(a) * (ROTUNDA.rx - 5), ROTUNDA.cy + 4 + Math.sin(a) * (ROTUNDA.ry - 5)]);
+  return [snake, road, front, west, east, south, east2, ring, snake.slice().reverse(), road.slice().reverse(), west.slice().reverse(), east.slice().reverse()];
+}
+
+export const BLOCK_RECTS = [
+  ...Object.values(QUADS), NAB_L, NAB_R, SAC, MEERA, BBV,
+  [1180, 668, 1260, 708],                    // ANC kiosk
+  [1250, 1000, 1390, 1046],                  // C'not shops
+  [800, 940, 920, 1010],                     // Saraswati Temple
+].map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
+
+// A hostel seen from above: pale roof ring with solar panels, green courtyard,
+// south facade with windows (the side you walk up to).
+function quad(g, rand, [x0, y0, x1, y1], lights) {
+  const fh = 14; // facade height
+  const ry1 = y1 - fh;
+  g.fillStyle(0x000000, 0.2).fillRect(x0 + 4, y1, x1 - x0, 4);
+  R(g, 0xb9b2a3, x0, y0, x1 - x0, ry1 - y0);
+  R(g, 0xe4ded0, x0 + 1, y0 + 1, x1 - x0 - 2, ry1 - y0 - 2);
+  const t = 20;
+  R(g, 0xb9b2a3, x0 + t - 1, y0 + t - 1, x1 - x0 - 2 * t + 2, ry1 - y0 - 2 * t + 2);
+  R(g, P.grass, x0 + t, y0 + t, x1 - x0 - 2 * t, ry1 - y0 - 2 * t);
+  for (let i = 0; i < 4; i++) tree(g, x0 + t + 10 + Math.floor(rand() * (x1 - x0 - 2 * t - 20)), y0 + t + 18 + Math.floor(rand() * Math.max(1, ry1 - y0 - 2 * t - 20)), 0.8);
+  for (let xx = x0 + 4; xx < x1 - 10; xx += 12) { R(g, 0x3a5a9a, xx, y0 + 5, 9, 6); R(g, 0x5a7fc0, xx, y0 + 5, 9, 1); }
+  for (let yy = y0 + t + 4; yy < ry1 - t - 6; yy += 10) { R(g, 0x3a5a9a, x0 + 5, yy, 8, 6); R(g, 0x3a5a9a, x1 - 13, yy, 8, 6); }
+  R(g, 0xc9b89a, x0, ry1, x1 - x0, fh); R(g, 0xa8977a, x0, y1 - 1, x1 - x0, 1);
+  windowsRow(g, x0 + 4, x1 - 4, ry1 + 3, 4, 6, 4, P.win, lights);
+  R(g, 0x4a2b1a, (x0 + x1) / 2 - 5, ry1 + 4, 10, fh - 4);
+}
+
+function ell(g, c, cx, cy, rx, ry) {
+  for (let dy = -ry; dy <= ry; dy++) {
+    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2)));
+    R(g, c, cx - half, cy + dy, half * 2 + 1, 1);
+  }
+}
+
+// The Rotunda: big open circle in front of the clock tower.
+function rotundaCircle(g, rand, lamps) {
+  const { cx, cy, rx, ry } = ROTUNDA;
+  ell(g, P.pathD, cx, cy, rx + 2, ry + 2);
+  ell(g, P.path, cx, cy, rx, ry);
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 36) R(g, P.pathL, cx + Math.cos(a) * (rx - 5), cy + Math.sin(a) * (ry - 4));
+  ell(g, P.creamL, cx, cy, rx - 11, ry - 9);
+  ell(g, P.creamDD, cx, cy + 1, rx - 12, ry - 10);
+  ell(g, P.grass, cx, cy, rx - 13, ry - 11);
+  for (let i = 0; i < 260; i++) {
+    const a = rand() * Math.PI * 2, t = Math.sqrt(rand());
+    R(g, rand() < 0.5 ? P.grassD : P.grassL, cx + Math.cos(a) * t * (rx - 14), cy + Math.sin(a) * t * (ry - 12));
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+    for (let t = 0.22; t < 1; t += 0.02) R(g, P.path, cx + Math.cos(a) * t * (rx - 13) - 1, cy + Math.sin(a) * t * (ry - 11) - 1, 3, 2);
+  }
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 40) {
+    const c = [0xffd23f, 0xff6b6b, 0xffffff, 0xff9f1c][Math.floor(rand() * 4)];
+    R(g, c, cx + Math.cos(a) * (rx - 30), cy + Math.sin(a) * (ry - 23), 2, 1);
+  }
+  ell(g, P.hedge, cx, cy, 24, 17); ell(g, P.hedgeL, cx, cy - 1, 23, 15);
+  ell(g, P.creamL, cx, cy, 16, 11); ell(g, P.creamDD, cx, cy + 1, 15, 10);
+  ell(g, P.water, cx, cy, 13, 9); ell(g, 0x7cc0e6, cx - 3, cy - 2, 6, 3);
+  R(g, P.creamL, cx - 2, cy - 7, 4, 7); R(g, 0xbfe6ff, cx - 1, cy - 12, 2, 5);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    lamp(g, Math.round(cx + Math.cos(a) * (rx + 5)), Math.round(cy + Math.sin(a) * (ry + 4)), lamps);
+  }
+}
+
+function statueCircle(g, [cx, cy], lamps) {
+  ell(g, P.pathD, cx, cy, 30, 22); ell(g, P.path, cx, cy, 28, 20);
+  ell(g, P.creamDD, cx, cy, 15, 11); ell(g, P.grass, cx, cy, 13, 9);
+  R(g, P.creamD, cx - 4, cy - 4, 8, 6); R(g, P.creamL, cx - 4, cy - 4, 8, 1);
+  R(g, 0x6b6b72, cx - 1, cy - 14, 3, 10); R(g, 0x8a8a92, cx - 1, cy - 17, 3, 3);
+  lamp(g, cx + 32, cy - 20, lamps); lamp(g, cx - 32, cy + 20, lamps);
+}
+
+function nab(g, [x0, y0, x1, y1], lights) {
+  g.fillStyle(0x000000, 0.2).fillRect(x0 + 3, y1, x1 - x0, 3);
+  R(g, 0xb9b2a3, x0, y0, x1 - x0, y1 - y0 - 14); R(g, 0xe9e4d8, x0 + 1, y0 + 1, x1 - x0 - 2, y1 - y0 - 16);
+  R(g, 0x6aa84f, x0 + 6, y0 + 6, x1 - x0 - 12, 8); // roof garden
+  R(g, P.sandD, x0, y1 - 14, x1 - x0, 14); R(g, P.sandDD, x0, y1 - 1, x1 - x0, 1);
+  windowsRow(g, x0 + 3, x1 - 3, y1 - 11, 4, 7, 3, 0x3a2f2a, lights);
+}
+
+function football(g, x0, y0, w, h) {
+  ell(g, 0xb5533c, x0 + w / 2, y0 + h / 2, w / 2, h / 2);
+  ell(g, 0x5fa64a, x0 + w / 2, y0 + h / 2, w / 2 - 6, h / 2 - 5);
+  R(g, 0xffffff, x0 + w / 2, y0 + 10, 1, h - 20);
+  R(g, 0xffffff, x0 + 18, y0 + h / 2 - 8, 1, 16); R(g, 0xffffff, x0 + w - 18, y0 + h / 2 - 8, 1, 16);
 }
 
 export function makeWorldTextures(scene) {
@@ -577,71 +638,82 @@ export function makeWorldTextures(scene) {
   bake(scene, 'world', WORLD_W, WORLD_H, (g) => {
     const rand = rng(7);
     R(g, P.grass, 0, 0, WORLD_W, WORLD_H);
-    for (let i = 0; i < 11000; i++) R(g, rand() < 0.5 ? P.grassD : P.grassL, Math.floor(rand() * WORLD_W), Math.floor(rand() * WORLD_H));
+    for (let i = 0; i < 20000; i++) R(g, rand() < 0.5 ? P.grassD : P.grassL, Math.floor(rand() * WORLD_W), Math.floor(rand() * WORLD_H));
     const sky = [0x6f9fd8, 0x7aa9dd, 0x86b3e2, 0x93bde6, 0xa1c7ea, 0xb0d1ee, 0xc0dbf1, 0xcde3f3];
     sky.forEach((c, i) => R(g, c, 0, i * 20, WORLD_W, 20));
-    for (let i = 0; i < 800; i++) { const yy = Math.floor(rand() * 160); R(g, sky[Math.min(7, Math.floor(yy / 20) + 1)], Math.floor(rand() * WORLD_W), yy); }
-    for (const [cx, cy] of [[90, 40], [260, 20], [640, 50], [820, 26], [400, 70]]) {
+    for (let i = 0; i < 1100; i++) { const yy = Math.floor(rand() * 160); R(g, sky[Math.min(7, Math.floor(yy / 20) + 1)], Math.floor(rand() * WORLD_W), yy); }
+    for (const [cx, cy] of [[90, 40], [300, 20], [640, 54], [880, 26], [1150, 60], [1300, 30]]) {
       R(g, 0xffffff, cx, cy, 36, 6); R(g, 0xffffff, cx + 6, cy - 4, 20, 4); R(g, 0xe6eef7, cx, cy + 6, 36, 2);
     }
     for (let tx = 4; tx < WORLD_W; tx += 24) tree(g, tx + Math.floor(rand() * 8), 178 + Math.floor(rand() * 5), 1.35);
 
-    // forecourt between the main building and the Rotunda
-    road(g, 360, 225, 240, 16);
+    // open sandy field south of the road (towards Meera / the temple)
+    R(g, 0xcdb58a, 480, 760, 420, 170);
+    for (let i = 0; i < 2500; i++) R(g, rand() < 0.5 ? 0xbfa678 : 0xd9c39a, 480 + Math.floor(rand() * 420), 760 + Math.floor(rand() * 170));
+    for (let i = 0; i < 14; i++) tree(g, 490 + Math.floor(rand() * 400), 780 + Math.floor(rand() * 140), 0.9);
+
+    // the long garden (lawn terraces) between the hostels
+    R(g, P.grassL, 560, 350, 280, ROAD_Y - 350);
+    for (let yy = 360; yy < ROAD_Y - 10; yy += 8) { R(g, P.grassD, 566, yy, 70, 1); R(g, P.grassD, 764, yy, 70, 1); }
+    for (let yy = 500; yy < ROAD_Y - 10; yy += 40) { hedgeBox(g, 566, yy, 64, 8); hedgeBox(g, 770, yy + 20, 64, 8); }
+    R(g, P.hedgeD, 558, 350, 3, ROAD_Y - 350); R(g, P.hedgeD, 839, 350, 3, ROAD_Y - 350);
 
     // roads
-    road(g, 20, 318, 920, 14);
-    road(g, 20, 660, 920, 14);
-    road(g, 250, 332, 14, 328);
-    road(g, 700, 332, 14, 328);
-    road(g, 150, 474, 100, 12); road(g, 714, 474, 100, 12); // spurs to Bhawan and SAC
-    road(g, 470, 674, 20, 26);
-    rotundaCircle(g, rand, lamps);                               // steps up to Sharda Peeth
-    road(g, 92, 674, 12, 86); road(g, 846, 674, 12, 90);     // down to C'not and Meera
+    road(g, 340, 228, 720, 16);                         // front of the main building
+    road(g, 0, ROAD_Y, WORLD_W, 16);                    // Gandhi - Patel - ANC road
+    road(g, 350, 244, 14, ROAD_Y - 244);                // west of Ram / Budh
+    road(g, 1040, 244, 14, ROAD_Y - 244);               // east of Krishna / Gandhi
+    road(g, 330, 480, 30, 12); road(g, 1054, 480, 30, 12);
+    road(g, 60, 420, 300, 12); road(g, 1054, 420, 250, 12);
+    road(g, 450, ROAD_Y + 16, 14, 330);                 // south to Meera / BBV
+    road(g, 950, ROAD_Y + 16, 14, 270);                 // south past the temple
+    road(g, 860, 1000, 90, 10);
+    road(g, 1213, 640, 14, 80);                         // up to ANC
+    road(g, 1300, ROAD_Y + 16, 14, 280);                // down to C'not
+    road(g, 464, 1046, 70, 10);
 
-    // gardens between the wings, then the snake path with stone edging
-    for (let yy = 350; yy < 600; yy += 18) {
-      const cx = snakeX(yy);
-      const leftRoom = cx - 14 - 400, rightRoom = 560 - (cx + 14);
-      if (leftRoom > 14) { hedgeBox(g, 402, yy, leftRoom - 6, 8); }
-      if (rightRoom > 14) { hedgeBox(g, cx + 20, yy + 6, rightRoom - 6, 8); }
-      if (leftRoom > 30) flowers(g, rand, 404, yy + 10, 10, 5);
-      if (rightRoom > 30) flowers(g, rand, 544, yy, 10, 5);
-    }
+    rotundaCircle(g, rand, lamps);
+    statueCircle(g, GANDHI_C, lamps); statueCircle(g, PATEL_C, lamps); statueCircle(g, ANC_C, lamps);
+
+    // snake path with stone edging
     for (let yy = SNAKE_TOP; yy <= SNAKE_BOTTOM; yy++) {
       const cx = snakeX(yy);
-      R(g, P.creamDD, cx - 14, yy, 28, 1);
-      R(g, P.pathD, cx - 12, yy, 24, 1);
-      R(g, P.path, cx - 11, yy, 22, 1);
-      if (yy % 6 === 0) R(g, P.pathL, cx - 8, yy, 16, 1);
-      if (yy % 4 === 0) { R(g, P.creamL, cx - 14, yy, 2, 1); R(g, P.creamL, cx + 12, yy, 2, 1); }
+      R(g, P.creamDD, cx - 12, yy, 24, 1);
+      R(g, P.pathD, cx - 10, yy, 20, 1);
+      R(g, P.path, cx - 9, yy, 18, 1);
+      if (yy % 6 === 0) R(g, P.pathL, cx - 6, yy, 12, 1);
+      if (yy % 4 === 0) { R(g, P.creamL, cx - 12, yy, 2, 1); R(g, P.creamL, cx + 10, yy, 2, 1); }
     }
-    for (let yy = SNAKE_TOP + 20; yy < SNAKE_BOTTOM; yy += 46) {
-      const cx = snakeX(yy);
-      lamp(g, cx + 18, yy, lamps); lamp(g, cx - 18, yy + 23, lamps);
-    }
-    for (const yy of [380, 470, 560]) palm(g, snakeX(yy) + (snakeX(yy) > 480 ? -26 : 26), yy);
-    for (const [lx, ly] of [[330, 312], [630, 312], [180, 325], [780, 325], [40, 667], [920, 667], [300, 667], [660, 667]]) lamp(g, lx, ly, lamps);
-    for (const [bx, by] of [[262, 400], [698, 520], [520, 660]]) bin(g, bx, by);
+    for (let yy = SNAKE_TOP + 20; yy < SNAKE_BOTTOM; yy += 46) { const cx = snakeX(yy); lamp(g, cx + 16, yy, lamps); lamp(g, cx - 16, yy + 23, lamps); }
+    for (const yy of [400, 560, 650]) palm(g, snakeX(yy) + (snakeX(yy) > 700 ? -24 : 24), yy);
+
+    // tree avenues along the hostel roads (like the aerial view)
+    for (let yy = 260; yy < ROAD_Y - 10; yy += 28) { tree(g, 340, yy, 0.9); tree(g, 372, yy + 14, 0.9); tree(g, 1030, yy, 0.9); tree(g, 1062, yy + 14, 0.9); tree(g, 552, yy + 7, 0.8); tree(g, 848, yy + 7, 0.8); }
+    for (let xx = 20; xx < WORLD_W; xx += 34) { if (Math.abs(xx - 450) > 40 && Math.abs(xx - 950) > 40 && Math.abs(xx - 1220) > 40) { tree(g, xx, ROAD_Y - 4, 0.8); } }
 
     // buildings, back to front
-    mainBuilding(g, 170, 790, 225, lights);
-    vwing(g, 330, 392, 340, 640, true, lights);
-    vwing(g, 568, 630, 340, 640, false, lights);
-    bhawan(g, 40, 220, 472, lights);
-    sacBig(g, 740, 930, 472, lights);
-    anc(g, 120, 562, lights);
-    ic(g, 765, 562, lights);
-    redi(g, 232, 492); redi(g, 728, 690); redi(g, 288, 700);
-    temple(g, 480, 760);
-    cnot(g, 30, 762, lights);
-    fm(g, 635, 762, lights);
-    meera(g, 790, 910, 760, lights);
+    mainBuilding(g, 380, 1020, 225, lights);
+    nab(g, NAB_L, lights); nab(g, NAB_R, lights);
+    for (const q of Object.values(QUADS)) quad(g, rand, q, lights);
+    sacBig(g, SAC[0], SAC[2], SAC[3], lights);
+    quad(g, rand, BBV, lights);
+    meera(g, MEERA[0], MEERA[2], MEERA[3], lights);
+    temple(g, 860, 1010);
+    football(g, 1200, 920, 180, 70);
+    anc(g, 1184, 708, lights);
+    cnot(g, 1254, 1046, lights);
+    redi(g, 520, 714); redi(g, 1000, 714); redi(g, 300, 714);
 
-    for (const [tx, ty] of [[20, 380], [24, 440], [940, 380], [936, 440], [300, 420], [300, 520], [660, 420], [660, 560], [200, 640], [760, 640], [560, 796], [400, 796], [740, 796], [20, 620], [940, 620]]) tree(g, tx, ty);
+    for (let i = 0; i < 40; i++) {
+      const tx = Math.floor(rand() * WORLD_W), ty = 300 + Math.floor(rand() * 780);
+      const inside = BLOCK_RECTS.some((b) => tx > b.x - 12 && tx < b.x + b.w + 12 && ty > b.y - 4 && ty < b.y + b.h + 20);
+      const onRoad = Math.abs(ty - ROAD_Y - 8) < 22 || (tx > 540 && tx < 860 && ty < ROAD_Y + 30) || (tx > 470 && tx < 910 && ty > 750 && ty < 940);
+      if (!inside && !onRoad) tree(g, tx, ty);
+    }
   });
 
   makeTowerTexture(scene);
+
   bake(scene, 'lights', WORLD_W, WORLD_H, (g) => {
     for (const [x, y, w, h] of lights) R(g, P.lit, x, y, w, h);
     for (const [x, y] of lamps) {

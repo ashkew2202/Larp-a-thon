@@ -1,31 +1,36 @@
-// Original happy chiptune loop made with WebAudio (no audio files).
-// Bright major key, bouncy bass, off-beat chords, handclaps on 2 and 4.
-let ctx = null, master = null, timer = null, step = 0, nextTime = 0;
-const BPM = 150;
-const STEP = 60 / BPM / 2; // eighth notes
-// F - Bb - C - F  /  Dm - Bb - C - C  (I - IV - V - I, vi - IV - V - V)
-const BARS = [
-  [53, 57, 60], [58, 62, 65], [60, 64, 67], [53, 57, 60],
-  [50, 53, 57], [58, 62, 65], [60, 64, 67], [60, 64, 67],
+// Original rave loop made with WebAudio (no audio files, no samples).
+// 138 BPM, four-on-the-floor kick, off-beat open hats, claps on 2 & 4,
+// sidechain-pumping detuned-saw chords and a squelchy arpeggio lead.
+let ctx = null, master = null, pad = null, timer = null, step = 0, nextTime = 0;
+const BPM = 138;
+const STEP = 60 / BPM / 4; // sixteenth notes
+const CHORDS = [ // Am - F - C - G
+  [57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62],
 ];
-// original melody, one note per eighth (null = rest), two bars per row
-const MELODY = [
-  72, null, 69, 72, 74, 72, 69, null,   77, null, 74, 77, 79, 77, 74, null,
-  76, 76, 74, 72, 74, null, 76, null,   77, null, 72, null, 69, 72, null, null,
-  69, null, 72, 74, 76, 74, 72, null,   74, null, 77, 74, 72, 70, 69, null,
-  72, 72, 74, 76, 79, null, 76, 74,     72, null, null, 67, 72, null, null, null,
-];
+const ARP = [0, 1, 2, 3, 2, 1, 0, 2, 0, 1, 2, 3, 2, 3, 1, 2];
 const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 
-function note(type, freq, t, dur, gain) {
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = type; o.frequency.value = freq;
+function osc(type, freq, t, dur, gain, dest = master, detune = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq; o.detune.value = detune;
   g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(gain, t + 0.01);
+  g.gain.linearRampToValueAtTime(gain, t + 0.005);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(master);
+  o.connect(g).connect(dest);
   o.start(t); o.stop(t + dur + 0.05);
+}
+
+function kick(t) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+  g.gain.setValueAtTime(0.5, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g).connect(master); o.start(t); o.stop(t + 0.32);
+  // sidechain pump on the chords
+  pad.gain.cancelScheduledValues(t);
+  pad.gain.setValueAtTime(0.15, t);
+  pad.gain.linearRampToValueAtTime(1, t + STEP * 3);
 }
 
 function noise(t, len, gain, freq, type = 'highpass') {
@@ -38,26 +43,33 @@ function noise(t, len, gain, freq, type = 'highpass') {
   s.connect(f).connect(g).connect(master); s.start(t);
 }
 
-function clap(t) { // a few quick noise bursts = handclap
-  for (const dt of [0, 0.012, 0.024]) noise(t + dt, 0.09, 0.09, 1500, 'bandpass');
+function lead(freq, t, cutoff) {
+  const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.value = freq;
+  f.type = 'lowpass'; f.Q.value = 9;
+  f.frequency.setValueAtTime(cutoff, t);
+  f.frequency.exponentialRampToValueAtTime(300, t + STEP * 0.9);
+  g.gain.setValueAtTime(0.035, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + STEP * 0.95);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + STEP);
 }
 
 function schedule() {
   while (nextTime < ctx.currentTime + 0.2) {
-    const bar = Math.floor(step / 8) % BARS.length;
-    const chord = BARS[bar];
-    const i = step % 8;
-    // bouncy bass: root on 1, octave on the "and"s
-    if (i % 2 === 0) note('triangle', hz(chord[0] - 24 + (i % 4 === 2 ? 12 : 0)), nextTime, STEP * 1.6, 0.12);
-    // off-beat chord stabs
-    if (i % 2 === 1) for (const m of chord) note('square', hz(m), nextTime, STEP * 0.5, 0.012);
-    // melody
-    const m = MELODY[step % MELODY.length];
-    if (m) note('square', hz(m), nextTime, STEP * 0.95, 0.03);
-    // drums: kick on 1 and 3, claps on 2 and 4, hats on eighths
-    if (i === 0 || i === 4) note('sine', 70, nextTime, 0.18, 0.25);
-    if (i === 2 || i === 6) clap(nextTime);
-    noise(nextTime, 0.03, 0.02, 7000);
+    const bar = Math.floor(step / 16);
+    const chord = CHORDS[bar % CHORDS.length];
+    const i = step % 16;
+    const build = bar % 8 >= 6; // every 8 bars, 2 bars of build-up snare roll
+    if (i % 4 === 0) kick(nextTime);
+    if (i % 4 === 2) noise(nextTime, 0.12, 0.05, 8000);                 // open hat
+    noise(nextTime, 0.02, 0.015, 10000);                                  // closed hat
+    if (i === 4 || i === 12) for (const dt of [0, 0.01, 0.02]) noise(nextTime + dt, 0.1, 0.07, 1500, 'bandpass');
+    if (build && i % 2 === 0) noise(nextTime, 0.06, 0.04 + 0.03 * (i / 16), 2500, 'bandpass');
+    if (i === 0) for (const m of chord) for (const d of [-12, 0, 12]) osc('sawtooth', hz(m), nextTime, STEP * 15, 0.012, pad, d);
+    if (i % 2 === 0) osc('square', hz(chord[0] - 24), nextTime, STEP * 1.6, 0.06);     // rolling bass
+    const notes = [...chord, chord[0] + 12];
+    const cutoff = 900 + 2400 * (0.5 + 0.5 * Math.sin(step / 24));
+    lead(hz(notes[ARP[i]] + 12), nextTime, cutoff);
     nextTime += STEP;
     step++;
   }
@@ -66,15 +78,18 @@ function schedule() {
 export function startMusic() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0.8;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
-    master.connect(lp).connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = 0.7;
+    const comp = ctx.createDynamicsCompressor();
+    master.connect(comp).connect(ctx.destination);
+    pad = ctx.createGain(); pad.gain.value = 1;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000;
+    pad.connect(lp).connect(master);
   }
   ctx.resume();
   if (timer) return;
   step = 0;
   nextTime = ctx.currentTime + 0.05;
-  timer = setInterval(schedule, 50);
+  timer = setInterval(schedule, 40);
 }
 
 export function stopMusic() {

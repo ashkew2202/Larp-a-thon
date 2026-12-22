@@ -7,7 +7,7 @@ import { score } from '../logic/score.js';
 import { DEADLINES } from '../logic/deadlines.js';
 import {
   makeCharacterTextures, makeWorldTextures, drawClockHands, WORLD_W, WORLD_H, TOWER, TOWER_FACE_DY, ROTUNDA,
-  PLACES, LANDMARKS, MEERA_GATE, npcRoutes,
+  PLACES, LANDMARKS, MEERA_GATE, npcRoutes, BLOCK_RECTS,
 } from '../art/pixel.js';
 import { setMusic } from '../logic/game.js';
 import { startMusic, stopMusic } from '../audio/music.js';
@@ -25,17 +25,8 @@ const TOP_PAD = 75;
 // Solid footprints the player cannot walk through (world px).
 const BLOCKS = [
   { x: 0, y: 0, w: WORLD_W, h: 230 },        // main building + tower
-  { x: 464, y: 280, w: 32, h: 22 },          // Rotunda fountain
-  { x: 324, y: 338, w: 74, h: 304 },         // Library wing (+ colonnade)
-  { x: 562, y: 338, w: 74, h: 304 },         // Lab wing
-  { x: 40, y: 418, w: 180, h: 56 },          // Your Bhawan
-  { x: 738, y: 412, w: 194, h: 62 },         // SAC
-  { x: 118, y: 524, w: 76, h: 40 },          // ANC
-  { x: 760, y: 524, w: 100, h: 40 },         // IC
-  { x: 424, y: 680, w: 112, h: 82 },         // Sharda Peeth
-  { x: 28, y: 734, w: 132, h: 30 },          // C'not shops
-  { x: 632, y: 728, w: 64, h: 36 },          // FM
-  { x: 774, y: 702, w: 156, h: 82 },         // Meera Bhawan + gate wall
+  { x: 684, y: 280, w: 32, h: 22 },          // Rotunda fountain
+  ...BLOCK_RECTS,
 ];
 
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -78,7 +69,7 @@ export class CampusScene extends Phaser.Scene {
     // NPC students walk back and forth along paths only
     const routes = npcRoutes();
     this.npcs = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 22; i++) {
       const route = routes[i % routes.length];
       const idx = Math.floor((i * 7) % route.length);
       const n = this.add.sprite(route[idx][0], route[idx][1], `npc${i % 8}_0`).setOrigin(0.5, 1);
@@ -88,7 +79,7 @@ export class CampusScene extends Phaser.Scene {
     }
 
     // player
-    this.player = this.add.sprite(480, 334, 'p_down_0').setOrigin(0.5, 1);
+    this.player = this.add.sprite(700, 360, 'p_down_0').setOrigin(0.5, 1);
     this.facing = 'down';
 
     // night: darkness over the world, then window/lamp lights on top
@@ -216,7 +207,7 @@ export class CampusScene extends Phaser.Scene {
 
   // Near the tower the camera leans up so the whole Clock Tower shows under the HUD.
   updateCameraLean() {
-    const lean = Phaser.Math.Clamp(175 - (this.player.y - 334), 30, 175);
+    const lean = Phaser.Math.Clamp(175 - (this.player.y - 360), 30, 175);
     this.cameras.main.setFollowOffset(0, lean);
   }
 
