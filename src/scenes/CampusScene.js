@@ -13,6 +13,18 @@ import { setMusic } from '../logic/game.js';
 import { startMusic, stopMusic } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
 import { installJuice } from './juiceFx.js';
+import { createOverlay } from '../activities/overlay.js';
+import * as devAct from '../activities/dev.js';
+import * as sleepAct from '../activities/sleep.js';
+import * as funAct from '../activities/fun.js';
+import * as academicsAct from '../activities/academics.js';
+import * as familyAct from '../activities/family.js';
+import * as clubAct from '../activities/club.js';
+import { bonusJuice } from '../logic/juice.js';
+
+const overlay = createOverlay(document.getElementById('overlay'), {
+  dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
+});
 import { pickThought, thoughtInterval } from '../logic/thoughts.js';
 
 const PARAMS = new URLSearchParams(location.search);
@@ -154,11 +166,24 @@ export class CampusScene extends Phaser.Scene {
 
   // --- activities ----------------------------------------------------------
 
-  async startActivity(plate) {
+  runActivity(plate, place) {
+    const game = this.game_;
+    return overlay.open(plate, {
+      place,
+      juice: game.juice.active,
+      sleepLow: isRed(game.plates.sleep),
+      onJuiceBonus: (amt) => bonusJuice(game.juice, amt),
+      spendGameMinutes: (m) => { game.time += m; },
+    })?.then((r) => r.gain);
+  }
+
+  closeActivity() { overlay.close(); }
+
+  async startActivity(plate, place) {
     if (this.activityOpen || this.game_.over) return;
     this.activityOpen = true;
     try {
-      const gain = this.runActivity ? await this.runActivity(plate) : 20;
+      const gain = await this.runActivity(plate, place);
       if (gain == null) return;
       const mult = this.game_.juice.active ? 2 : 1;
       addGain(this.game_.plates, plate, gain * mult);
@@ -213,7 +238,7 @@ export class CampusScene extends Phaser.Scene {
       this.prompt.setVisible(!!near);
       if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
       if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
-        if (near.plate === 'room') this.enterRoom(); else this.startActivity(near.plate);
+        if (near.plate === 'room') this.enterRoom(); else this.startActivity(near.plate, near.label);
       }
       if (Phaser.Input.Keyboard.JustDown(this.keys.P)) this.startActivity('family');
       if (Phaser.Input.Keyboard.JustDown(this.keys.M)) this.toggleMusic();

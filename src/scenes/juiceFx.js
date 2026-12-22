@@ -11,7 +11,7 @@ export function installJuice(SceneClass) {
   const P = SceneClass.prototype;
 
   P.initJuice = function () {
-    this.input.keyboard.on('keydown-Q', () => { if (!this.inRoom) this.tryDrink(); });
+    this.input.keyboard.on('keydown-Q', () => { if (!this.inRoom && !this.activityOpen) this.tryDrink(); });
     if (this.debug) this.input.keyboard.on('keydown-J', () => { this.game_.juice.meter = 100; toast('debug: juice full'); });
     this.events.once('shutdown', () => glowEl()?.classList.remove('on'));
   };
