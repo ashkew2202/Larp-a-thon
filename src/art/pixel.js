@@ -486,12 +486,12 @@ function sacBig(g, x0, x1, baseY, lights) {
 // Layout follows the BITS Pilani aerial map (north = main building at the top).
 
 export const WORLD_W = 1400;
-export const WORLD_H = 1080;
+export const WORLD_H = 1260;
 export const TOWER = { cx: 700, baseY: 225 };
 export const ROTUNDA = { cx: 700, cy: 292, rx: 82, ry: 60 };
-export const MEERA_GATE = { x: 600, y: 1000 };
+export const MEERA_GATE = { x: 1290, y: 1115 };
 const ROAD_Y = 720;                      // the Gandhi Statue - Patel Statue road
-const GANDHI_C = [450, 728], PATEL_C = [950, 728], ANC_C = [1220, 728];
+const GANDHI_C = [450, 728], PATEL_C = [950, 728], ANC_C = [1110, 728];
 
 // The snake path: winds south through the long garden from the Rotunda to the road.
 export const SNAKE_TOP = 350, SNAKE_BOTTOM = ROAD_Y;
@@ -502,11 +502,13 @@ const QUADS = {
   ram: [400, 352, 540, 470], budh: [380, 520, 540, 690],
   krishna: [860, 352, 1000, 470], gandhi: [860, 520, 1020, 690],
   malviya: [160, 300, 320, 420], vk: [1090, 290, 1270, 400], bhagirath: [1090, 450, 1270, 560],
-  shankar: [1000, 770, 1150, 890], vyas: [1190, 790, 1370, 900],
+  shankar: [1130, 770, 1280, 890], vyas: [1130, 930, 1280, 1040],
 };
 const NAB_L = [575, 420, 635, 470], NAB_R = [765, 420, 825, 470];
 const SAC = [110, 520, 330, 640];
-const MEERA = [520, 950, 680, 1040];
+const MEERA = [1210, 1070, 1370, 1160];
+const TEMPLE = { cx: 700, baseY: 1010 };   // Saraswati Mandir, in line with the Clock Tower
+const AKSHAY = [940, 1186, 1040, 1226];      // Akshay Supermarket
 const BBV = [290, 830, 440, 950];       // Birla Balika Vidyapeeth
 
 // Interaction zones (where you stand) and sign positions, in world px.
@@ -514,20 +516,21 @@ export const PLACES = [
   { plate: 'academics', label: 'Library', zone: { x: 470, y: 242, w: 90, h: 20 }, sign: [470, 196] },
   { plate: 'dev', label: 'NAB Lab', zone: { x: 605, y: 482, w: 70, h: 22 }, sign: [605, 408] },
   { plate: 'club', label: 'SAC Club Room', zone: { x: 220, y: 654, w: 120, h: 22 }, sign: [220, 506] },
-  { plate: 'sleep', label: 'Budh Bhawan (you)', zone: { x: 460, y: 702, w: 110, h: 18 }, sign: [460, 506] },
-  { plate: 'fun', label: 'ANC', zone: { x: 1220, y: 704, w: 90, h: 16 }, sign: [1220, 640] },
-  { plate: 'fun', label: "C'not", zone: { x: 1315, y: 1058, w: 140, h: 20 }, sign: [1315, 990] },
+  { plate: 'sleep', label: 'Krishna Bhawan (you)', zone: { x: 930, y: 482, w: 110, h: 18 }, sign: [930, 340] },
+  { plate: 'fun', label: 'ANC', zone: { x: 1110, y: 704, w: 90, h: 16 }, sign: [1110, 640] },
+  { plate: 'fun', label: "C'not", zone: { x: 1115, y: 1238, w: 150, h: 18 }, sign: [1115, 1170] },
 ];
 
 export const LANDMARKS = [
   { label: 'ROTUNDA', at: [700, 254] },
-  { label: 'RAM', at: [470, 340] }, { label: 'KRISHNA', at: [930, 340] },
+  { label: 'RAM', at: [470, 340] }, { label: 'BUDH', at: [460, 508] },
   { label: 'GANDHI', at: [940, 508] }, { label: 'MALVIYA', at: [240, 288] },
   { label: 'VISHVAKARMA', at: [1180, 278] }, { label: 'BHAGIRATH', at: [1180, 438] },
-  { label: 'SHANKAR', at: [1075, 758] }, { label: 'VYAS', at: [1280, 778] },
+  { label: 'SHANKAR', at: [1205, 758] }, { label: 'VYAS', at: [1205, 918] },
   { label: 'GANDHI STATUE', at: [450, 760] }, { label: 'PATEL STATUE', at: [950, 760] },
-  { label: 'SARASWATI TEMPLE', at: [860, 900] }, { label: 'MEERA BHAWAN', at: [600, 936] },
-  { label: 'FOOTBALL', at: [1290, 930] },
+  { label: 'SARASWATI MANDIR', at: [700, 900] }, { label: 'MEERA BHAWAN', at: [1290, 1056] },
+  { label: 'FOOTBALL', at: [1035, 778] }, { label: 'AKSHAY SUPERMARKET', at: [990, 1172] },
+  { label: 'BIRLA BALIKA VIDYAPEETH', at: [365, 818] },
 ];
 
 // Routes NPCs walk back and forth along (all on roads/paths).
@@ -538,18 +541,22 @@ export function npcRoutes() {
   for (let x = 20; x <= 1380; x += 30) road.push([x, ROAD_Y + 8]);
   for (let x = 360; x <= 1040; x += 30) front.push([x, 236]);
   for (let y = 236; y <= ROAD_Y; y += 16) { west.push([357, y]); east.push([1047, y]); }
-  for (let y = ROAD_Y + 8; y <= 1060; y += 16) south.push([457, y]);
-  for (let y = ROAD_Y + 8; y <= 1000; y += 16) east2.push([957, y]);
+  for (let y = ROAD_Y + 8; y <= 960; y += 16) south.push([457, y]);
+  for (let y = ROAD_Y + 8; y <= 1236; y += 16) east2.push([957, y]);
+  const toTemple = []; for (let y = ROAD_Y + 8; y <= 1010; y += 16) toTemple.push([700, y]);
+  const bottom = []; for (let x = 960; x <= 1380; x += 30) bottom.push([x, 1244]);
+  const extra = [toTemple, bottom];
   const ring = [];
   for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 16) ring.push([ROTUNDA.cx + Math.cos(a) * (ROTUNDA.rx - 5), ROTUNDA.cy + 4 + Math.sin(a) * (ROTUNDA.ry - 5)]);
-  return [snake, road, front, west, east, south, east2, ring, snake.slice().reverse(), road.slice().reverse(), west.slice().reverse(), east.slice().reverse()];
+  return [...extra, snake, road, front, west, east, south, east2, ring, snake.slice().reverse(), road.slice().reverse(), west.slice().reverse(), east.slice().reverse()];
 }
 
 export const BLOCK_RECTS = [
   ...Object.values(QUADS), NAB_L, NAB_R, SAC, MEERA, BBV,
-  [1180, 668, 1260, 708],                    // ANC kiosk
-  [1250, 1000, 1390, 1046],                  // C'not shops
-  [800, 940, 920, 1010],                     // Saraswati Temple
+  [1070, 668, 1150, 708],                    // ANC kiosk
+  [1048, 1196, 1182, 1226],                  // C'not shops
+  AKSHAY,
+  [650, 916, 750, 1012],                     // Saraswati Mandir
 ].map(([x0, y0, x1, y1]) => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }));
 
 // A hostel seen from above: pale roof ring with solar panels, green courtyard,
@@ -648,9 +655,11 @@ export function makeWorldTextures(scene) {
     for (let tx = 4; tx < WORLD_W; tx += 24) tree(g, tx + Math.floor(rand() * 8), 178 + Math.floor(rand() * 5), 1.35);
 
     // open sandy field south of the road (towards Meera / the temple)
-    R(g, 0xcdb58a, 480, 760, 420, 170);
-    for (let i = 0; i < 2500; i++) R(g, rand() < 0.5 ? 0xbfa678 : 0xd9c39a, 480 + Math.floor(rand() * 420), 760 + Math.floor(rand() * 170));
-    for (let i = 0; i < 14; i++) tree(g, 490 + Math.floor(rand() * 400), 780 + Math.floor(rand() * 140), 0.9);
+    R(g, 0xcdb58a, 480, 760, 420, 140);
+    for (let i = 0; i < 2200; i++) R(g, rand() < 0.5 ? 0xbfa678 : 0xd9c39a, 480 + Math.floor(rand() * 420), 760 + Math.floor(rand() * 140));
+    for (let i = 0; i < 12; i++) { const tx = 490 + Math.floor(rand() * 400); if (Math.abs(tx - 700) > 20) tree(g, tx, 780 + Math.floor(rand() * 110), 0.9); }
+    // temple garden (G.D. Birla statue lawn)
+    R(g, P.grassL, 620, 900, 160, 130); for (let xx = 624; xx < 776; xx += 10) R(g, P.grassD, xx, 902, 1, 126);
 
     // the long garden (lawn terraces) between the hostels
     R(g, P.grassL, 560, 350, 280, ROAD_Y - 350);
@@ -665,12 +674,12 @@ export function makeWorldTextures(scene) {
     road(g, 1040, 244, 14, ROAD_Y - 244);               // east of Krishna / Gandhi
     road(g, 330, 480, 30, 12); road(g, 1054, 480, 30, 12);
     road(g, 60, 420, 300, 12); road(g, 1054, 420, 250, 12);
-    road(g, 450, ROAD_Y + 16, 14, 330);                 // south to Meera / BBV
-    road(g, 950, ROAD_Y + 16, 14, 270);                 // south past the temple
-    road(g, 860, 1000, 90, 10);
-    road(g, 1213, 640, 14, 80);                         // up to ANC
-    road(g, 1300, ROAD_Y + 16, 14, 280);                // down to C'not
-    road(g, 464, 1046, 70, 10);
+    road(g, 450, ROAD_Y + 16, 14, 240);                 // south to Birla Balika Vidyapeeth
+    road(g, 693, ROAD_Y + 16, 14, 280);                 // straight south to the Mandir
+    road(g, 950, ROAD_Y + 16, 14, 510);                 // south to Akshay / C'not
+    road(g, 900, 1236, 500, 14);                        // C'not street
+    road(g, 1103, 640, 14, 80);                         // up to ANC
+    road(g, 1290, 1160, 14, 76);                        // Meera Bhawan gate road
 
     rotundaCircle(g, rand, lamps);
     statueCircle(g, GANDHI_C, lamps); statueCircle(g, PATEL_C, lamps); statueCircle(g, ANC_C, lamps);
@@ -698,16 +707,17 @@ export function makeWorldTextures(scene) {
     sacBig(g, SAC[0], SAC[2], SAC[3], lights);
     quad(g, rand, BBV, lights);
     meera(g, MEERA[0], MEERA[2], MEERA[3], lights);
-    temple(g, 860, 1010);
-    football(g, 1200, 920, 180, 70);
-    anc(g, 1184, 708, lights);
-    cnot(g, 1254, 1046, lights);
+    temple(g, TEMPLE.cx, TEMPLE.baseY);
+    football(g, 965, 790, 150, 66);
+    anc(g, 1074, 708, lights);
+    cnot(g, 1050, 1226, lights);
+    bhawan(g, AKSHAY[0], AKSHAY[2], AKSHAY[3], lights, 0x3c8fd1, 0x2d6fa8);
     redi(g, 520, 714); redi(g, 1000, 714); redi(g, 300, 714);
 
-    for (let i = 0; i < 40; i++) {
-      const tx = Math.floor(rand() * WORLD_W), ty = 300 + Math.floor(rand() * 780);
+    for (let i = 0; i < 60; i++) {
+      const tx = Math.floor(rand() * WORLD_W), ty = 300 + Math.floor(rand() * (WORLD_H - 300));
       const inside = BLOCK_RECTS.some((b) => tx > b.x - 12 && tx < b.x + b.w + 12 && ty > b.y - 4 && ty < b.y + b.h + 20);
-      const onRoad = Math.abs(ty - ROAD_Y - 8) < 22 || (tx > 540 && tx < 860 && ty < ROAD_Y + 30) || (tx > 470 && tx < 910 && ty > 750 && ty < 940);
+      const onRoad = Math.abs(ty - ROAD_Y - 8) < 22 || (tx > 540 && tx < 860 && ty < ROAD_Y + 30) || (tx > 470 && tx < 910 && ty > 750 && ty < 1030) || Math.abs(ty - 1243) < 20 || Math.abs(tx - 957) < 18 || Math.abs(tx - 700) < 18;
       if (!inside && !onRoad) tree(g, tx, ty);
     }
   });
