@@ -22,7 +22,8 @@ Open the deployed link, or run it locally (below). Press **Space** on the title 
 | N | Campus map: click a place to take an auto there (10 game min) |
 | Q | Drink Larp Juice (when the can is full) |
 | Click a plate bar | While on Larp Juice: multitask that plate (up to 3) |
-| M | Music on/off (lowers stress) |
+| M | Music: original rave loop → "In the Hall of the Mountain King" (Grieg) → off (lowers stress) |
+| F | Fullscreen |
 | Esc | Leave the room / close a screen |
 
 ## Where to go
@@ -75,4 +76,5 @@ lives in `src/logic` and is covered by `node --test`.
 ## Credits
 
 All art is drawn in code and all music and sirens are synthesised with WebAudio: no
-external assets. Larp Juice is an original drink.
+external assets. "In the Hall of the Mountain King" (Edvard Grieg, 1875) is a public-domain
+composition, performed by the game's own synthesiser. Larp Juice is an original drink.

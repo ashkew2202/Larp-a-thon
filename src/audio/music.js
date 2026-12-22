@@ -75,7 +75,50 @@ function schedule() {
   }
 }
 
-export function startMusic() {
+// ---- Track 2: "In the Hall of the Mountain King" (Edvard Grieg, 1875).
+// The composition is public domain; this is our own synthesised performance
+// (no recording). Melody in eighth notes, speeding up every phrase.
+const A = [[59,1],[61,1],[62,1],[64,1],[66,1],[62,1],[66,2],[65,1],[61,1],[65,2],[64,1],[60,1],[64,2],
+  [59,1],[61,1],[62,1],[64,1],[66,1],[62,1],[66,1],[71,1],[69,1],[66,1],[62,1],[66,1],[69,4]];
+const B = [[66,1],[68,1],[70,1],[71,1],[73,1],[70,1],[73,2],[74,1],[70,1],[74,2],[73,1],[70,1],[73,2],
+  [66,1],[68,1],[70,1],[71,1],[73,1],[70,1],[73,1],[78,1],[76,1],[73,1],[70,1],[73,1],[76,4]];
+const PHRASES = [[A, 47], [A, 47], [B, 42], [A, 47]];
+let mk = null;
+
+function scheduleGrieg() {
+  while (nextTime < ctx.currentTime + 0.25) {
+    const [notes, root] = PHRASES[mk.phrase % PHRASES.length];
+    const [m, len] = notes[mk.note];
+    const e = 60 / mk.bpm / 2;                       // one eighth note
+    const dur = e * len;
+    // melody: bassoon-ish then strings as it speeds up
+    const loud = Math.min(1, 0.45 + mk.loop * 0.12 + (mk.bpm - 96) / 200);
+    osc('square', hz(m - 12), nextTime, dur * 0.8, 0.05 * loud);
+    osc('triangle', hz(m), nextTime, dur * 0.85, 0.07 * loud);
+    if (mk.bpm > 130) osc('sawtooth', hz(m + 12), nextTime, dur * 0.6, 0.018 * loud, pad);
+    // pizzicato bass + drums on every quarter note
+    if (mk.eighth % 2 === 0) {
+      osc('triangle', hz(root + (mk.eighth % 4 === 0 ? 0 : 7)), nextTime, e * 0.9, 0.12);
+      if (mk.bpm > 120) kick(nextTime);
+      if (mk.bpm > 150) noise(nextTime, 0.08, 0.05, 2000, 'bandpass');
+    }
+    nextTime += dur;
+    mk.eighth += len;
+    if (++mk.note >= notes.length) {
+      mk.note = 0; mk.phrase++;
+      mk.bpm = Math.min(200, mk.bpm * 1.09);         // the famous accelerando
+      if (mk.phrase % PHRASES.length === 0) {
+        mk.loop++;
+        if (mk.bpm >= 200) { mk.bpm = 96; mk.loop = 0; nextTime += 0.8; } // breathe, start again
+      }
+    }
+  }
+}
+
+export const TRACKS = ['rave', 'grieg'];
+export const TRACK_NAMES = { rave: 'Original rave loop', grieg: 'In the Hall of the Mountain King (Grieg)' };
+
+export function startMusic(track = 'rave') {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0.7;
@@ -86,10 +129,11 @@ export function startMusic() {
     pad.connect(lp).connect(master);
   }
   ctx.resume();
-  if (timer) return;
+  if (timer) stopMusic();
   step = 0;
   nextTime = ctx.currentTime + 0.05;
-  timer = setInterval(schedule, 40);
+  if (track === 'grieg') { mk = { phrase: 0, note: 0, eighth: 0, bpm: 96, loop: 0 }; timer = setInterval(scheduleGrieg, 40); }
+  else timer = setInterval(schedule, 40);
 }
 
 export function stopMusic() {

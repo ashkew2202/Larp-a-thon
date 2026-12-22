@@ -10,7 +10,7 @@ import {
   PLACES, LANDMARKS, MEERA_GATE, BBV, npcRoutes, BLOCK_RECTS,
 } from '../art/pixel.js';
 import { setMusic } from '../logic/game.js';
-import { startMusic, stopMusic } from '../audio/music.js';
+import { startMusic, stopMusic, TRACKS, TRACK_NAMES } from '../audio/music.js';
 import { toast } from '../ui/toast.js';
 import { installJuice } from './juiceFx.js';
 import { createOverlay } from '../activities/overlay.js';
@@ -362,10 +362,13 @@ export class CampusScene extends Phaser.Scene {
     }), 360);
   }
 
+  // M cycles: rave loop -> Mountain King (Grieg) -> off.
   toggleMusic() {
-    const on = !this.game_.music.on;
-    setMusic(this.game_, on);
-    if (on) { startMusic(); toast('🎧 Music on: stress eases a little (max 15 a day)', 'good'); }
+    const order = [...TRACKS, null];
+    const next = order[(order.indexOf(this.musicTrack ?? null) + 1) % order.length];
+    this.musicTrack = next;
+    setMusic(this.game_, !!next);
+    if (next) { startMusic(next); toast(`🎧 ${TRACK_NAMES[next]}: stress eases a little`, 'good'); }
     else { stopMusic(); toast('🎧 Music off'); }
   }
 
