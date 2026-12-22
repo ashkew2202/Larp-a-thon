@@ -41,3 +41,7 @@ export const JUICE_CRASH_SPEED_MULT = 0.5;
 
 export const DEADLINE_MET_LEVEL = 50;
 export const DEADLINE_MISS_STRESS = 15;
+
+// Music (headphones): small, capped stress relief
+export const MUSIC_RELIEF_PER_GAME_HOUR = 2;
+export const MUSIC_RELIEF_CAP_PER_DAY = 15;
