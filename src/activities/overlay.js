@@ -1,10 +1,11 @@
 // One activity at a time, shown in #overlay. Each runner is
 // (root: HTMLElement, ctx) => Promise<{gain:number}>.
 export function createOverlay(root, runners) {
-  let current = null; // { resolve }
+  let current = null; // { resolve, id }
+  let nextId = 0;
 
-  function finish(result) {
-    if (!current) return;
+  function finish(result, id) {
+    if (!current || (id != null && current.id !== id)) return; // a closed activity finishing late
     const c = current;
     current = null;
     root.hidden = true;
@@ -17,16 +18,30 @@ export function createOverlay(root, runners) {
     open(name, ctx) {
       if (current) return null;
       const runner = runners[name];
+      const id = ++nextId;
       return new Promise((resolve) => {
-        current = { resolve };
+        current = { resolve, id };
         root.hidden = false;
         root.innerHTML = '';
+        // each activity draws into its own box, so a closed one can't draw into the next
+        const doc = root.ownerDocument;
+        let box = root;
+        if (doc) {
+          box = doc.createElement('div');
+          box.className = 'act-box';
+          const x = doc.createElement('button');
+          x.className = 'act-close';
+          x.title = 'Leave this activity (Esc). No points.';
+          x.textContent = '✕ LEAVE';
+          x.addEventListener('click', () => finish({ gain: 0 }, id));
+          root.append(x, box);
+        }
         let run;
-        try { run = Promise.resolve(runner(root, ctx)); } catch (e) { run = Promise.reject(e); }
-        run.then((r) => finish({ gain: Math.max(0, Math.round(r?.gain ?? 0)) }), () => finish({ gain: 0 }));
+        try { run = Promise.resolve(runner(box, ctx)); } catch (e) { run = Promise.reject(e); }
+        run.then((r) => finish({ gain: Math.max(0, Math.round(r?.gain ?? 0)) }, id), () => finish({ gain: 0 }, id));
       });
     },
-    close() { finish({ gain: 0 }); },
+    close() { if (current) finish({ gain: 0 }, current.id); },
   };
 }
 

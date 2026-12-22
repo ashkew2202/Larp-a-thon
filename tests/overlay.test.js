@@ -21,3 +21,18 @@ test('close() resolves the open activity with gain 0', async () => {
   assert.deepEqual(await p, { gain: 0 });
   assert.equal(ov.isOpen(), false);
 });
+test('an activity closed early that finishes later does not end the next one', async () => {
+  let lateFinish;
+  const ov = createOverlay(fakeRoot(), {
+    dev: () => new Promise((r) => { lateFinish = r; }),
+    sleep: () => new Promise(() => {}),
+  });
+  ov.open('dev', {});
+  ov.close();
+  const second = ov.open('sleep', {});
+  lateFinish({ gain: 40 });
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(ov.isOpen(), true);
+  ov.close();
+  assert.deepEqual(await second, { gain: 0 });
+});

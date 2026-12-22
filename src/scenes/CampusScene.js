@@ -28,6 +28,8 @@ import { WARNING_SIGNS, makeSignTexture, openSignCard } from '../ui/warningSigns
 const overlay = createOverlay(document.getElementById('overlay'), {
   dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
 });
+// Esc leaves the open activity (no points), like its LEAVE button
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.isOpen()) overlay.close(); });
 import { pickThought, thoughtInterval } from '../logic/thoughts.js';
 
 const PARAMS = new URLSearchParams(location.search);

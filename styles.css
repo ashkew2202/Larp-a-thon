@@ -251,3 +251,9 @@ body.touch .panel button, body.touch .laptop button { min-height: 44px; }
 #touchUI .tbtns .tfull { position: static; transform: none; width: 50px; height: 50px; border: 3px solid #1b1430; border-radius: 14px; }
 #touchUI .joy { width: 116px; height: 116px; }
 #touchUI.busy .joy, #touchUI.busy .tbtns { display: none; }
+/* leave an activity early */
+.act-box { display: contents; }
+#overlay .act-close { position: absolute; top: 82px; right: calc(50% - 400px); z-index: 2; font-family: 'Press Start 2P', monospace; font-size: 10px;
+  background: #3a1f3a; color: #ffd0e0; border: 3px solid #0b0816; box-shadow: 0 0 0 2px #a0507a; padding: 8px 10px; cursor: pointer; }
+#overlay .act-close:hover { background: #5a2a50; color: #fff; }
+body.touch #overlay .act-close { font-size: 12px; padding: 12px 14px; }
