@@ -7,7 +7,7 @@ import { score } from '../logic/score.js';
 import { DEADLINES } from '../logic/deadlines.js';
 import {
   makeCharacterTextures, makeWorldTextures, drawClockHands, WORLD_W, WORLD_H, TOWER, TOWER_FACE_DY, ROTUNDA,
-  PLACES, LANDMARKS, MEERA_GATE, npcRoutes, BLOCK_RECTS,
+  PLACES, LANDMARKS, MEERA_GATE, BBV, npcRoutes, BLOCK_RECTS,
 } from '../art/pixel.js';
 import { setMusic } from '../logic/game.js';
 import { startMusic, stopMusic } from '../audio/music.js';
@@ -21,6 +21,7 @@ import * as academicsAct from '../activities/academics.js';
 import * as familyAct from '../activities/family.js';
 import * as clubAct from '../activities/club.js';
 import { bonusJuice } from '../logic/juice.js';
+import { openMap } from '../ui/map.js';
 
 const overlay = createOverlay(document.getElementById('overlay'), {
   dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
@@ -112,8 +113,9 @@ export class CampusScene extends Phaser.Scene {
     cam.setRoundPixels(true);
 
     // Keys: capture disabled so typing in activity panels still works.
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,M,J,I', false);
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,P,Q,M,N,J,I', false);
     this.danger = document.getElementById('danger');
+    this.input.keyboard.on('keydown-N', () => { if (!this.mapOpen) this.openMapView(); });
     this.events.once('shutdown', () => { stopMusic(); this.danger?.classList.remove('on'); });
 
     this.scene.launch('Hud');
@@ -233,7 +235,7 @@ export class CampusScene extends Phaser.Scene {
     const game = this.game_;
     const p = this.player;
     let moving = false;
-    if (!this.activityOpen && !this.inRoom) {
+    if (!this.activityOpen && !this.inRoom && !this.mapOpen) {
       const { x, y } = this.axis();
       const len = Math.hypot(x, y) || 1;
       const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt;
@@ -308,6 +310,30 @@ export class CampusScene extends Phaser.Scene {
     }
   }
 
+  // Campus map with auto-rickshaw fast travel (10 game minutes per ride).
+  openMapView() {
+    if (this.mapOpen || this.activityOpen || this.inRoom || this.game_.over) return;
+    this.mapOpen = true;
+    if (!this.mapImage) this.mapImage = this.textures.getBase64('world');
+    const ICONS = { Library: '📚', FM: '🥪', 'Enter your room': '🛏', 'SAC Club Room': '🎭', ANC: '🍜', "C'not": '🛍' };
+    const places = [
+      ...PLACES.map((p) => ({ label: p.label === 'Enter your room' ? 'Your room' : p.label, icon: ICONS[p.label] || '📍', x: p.zone.x, y: p.zone.y, kind: p.plate === 'fun' ? 'food' : p.plate === 'room' ? 'home' : '' })),
+      { label: 'Rotunda', icon: '⏰', x: 700, y: 362 },
+    ];
+    this.closeMap = openMap({
+      image: this.mapImage, worldW: WORLD_W, worldH: WORLD_H, player: this.player, places,
+      onTravel: (p) => {
+        this.player.setPosition(p.x, p.y + 4);
+        this.game_.time += 10;
+        this.updateCameraLean();
+        this.cameras.main.centerOn(p.x, p.y + 4 - this.cameras.main.followOffset.y);
+        toast(`🛺 Auto to ${p.label} (10 min)`);
+        this.closeMap?.();
+      },
+      onClose: () => { this.mapOpen = false; this.closeMap = null; this.input.keyboard.resetKeys(); },
+    });
+  }
+
   toggleMusic() {
     const on = !this.game_.music.on;
     setMusic(this.game_, on);
@@ -317,13 +343,27 @@ export class CampusScene extends Phaser.Scene {
 
   // Getting close to Meera Bhawan turns the screen red with a danger warning.
   updateDanger() {
-    const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, MEERA_GATE.x, MEERA_GATE.y);
-    const level = Phaser.Math.Clamp(1 - (d - 30) / 110, 0, 1);
     if (!this.danger) return;
-    this.danger.style.setProperty('--danger', level.toFixed(2));
-    this.danger.classList.toggle('on', level > 0);
-    this.danger.classList.toggle('max', level > 0.75);
+    const p = this.player;
+    const meera = Phaser.Math.Distance.Between(p.x, p.y, MEERA_GATE.x, MEERA_GATE.y);
+    const [x0, y0, x1, y1] = BBV;
+    const bbv = Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1));
+    let mode = null;
+    if (!this.inRoom && !this.mapOpen) {
+      if (meera < 110 && meera < bbv + 40) mode = 'meera';
+      else if (bbv < 45) mode = 'bbv';
+    }
+    if (mode !== this.dangerMode) {
+      this.dangerMode = mode;
+      const text = this.danger.querySelector('.dangerText');
+      if (mode === 'meera') text.innerHTML = '⚠ DANGER ⚠<br><span>MEERA BHAWAN AHEAD. TURN BACK!</span>';
+      if (mode === 'bbv') text.innerHTML = '🚨 RESTRAINING ORDER 🚨<br><span>STAY 100 M AWAY FROM BIRLA BALIKA VIDYAPEETH</span>';
+      this.danger.classList.toggle('police', mode === 'bbv');
+    }
+    this.danger.classList.toggle('on', !!mode);
   }
+
+
 
   updateNight(hour, minute) {
     const h = hour + minute / 60;

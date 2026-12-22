@@ -21,6 +21,6 @@ test('week is over after five days', () => {
   assert.equal(isWeekOver(5399), false);
   assert.equal(isWeekOver(5400), true);
 });
-test('one real second is 18 game minutes', () => {
-  assert.equal(gameMinutesPerRealSecond(), 18);
+test('one real second is 9 game minutes (a day lasts 2 real minutes)', () => {
+  assert.equal(gameMinutesPerRealSecond(), 9);
 });

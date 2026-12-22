@@ -25,6 +25,9 @@ export class HudScene extends Phaser.Scene {
     this.clock = this.add.text(1060, 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
     this.clockSub = this.add.text(1060, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
+    const mapBtn = this.add.text(1060, 56, '[N] MAP', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ffd36b' }).setInteractive({ useHandCursor: true });
+    mapBtn.on('pointerdown', () => this.scene.get('Campus').openMapView?.());
+
     // Larp Juice links: glowing green lines from you to each linked bar
     this.linkG = this.add.graphics().setDepth(-1);
 

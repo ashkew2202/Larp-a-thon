@@ -138,3 +138,33 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #0e1320; fon
 .ai-msg.typing { color: #8fb4ff; animation: zz .5s infinite alternate; }
 .ai-score { color: #ffd36b; font-size: 20px; }
 .ai-input textarea { width: 100%; height: 80px; background: #0b0b12; color: #fff; border: 2px solid #5a4a8a; border-radius: 0; font-family: 'VT323'; font-size: 22px; padding: 6px; resize: none; }
+
+/* Meera Bhawan: near it the whole screen just blinks red */
+#danger { background: rgba(230, 0, 0, .5) !important; transition: none !important; }
+#danger.on { opacity: 1; animation: dangerBlink .45s steps(1) infinite !important; }
+#danger .dangerText { opacity: 1 !important; }
+@keyframes dangerBlink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* campus map */
+#mapView { position: absolute; inset: 0; z-index: 25; background: rgba(5, 8, 15, .7); display: flex; align-items: flex-start; justify-content: center; padding-top: 80px; }
+#mapView[hidden] { display: none; }
+.map-wrap { background: #1b1430; border: 4px solid #0b0816; box-shadow: 0 0 0 4px #5a4a8a, 8px 8px 0 4px rgba(0,0,0,.5); padding: 10px; }
+.map-head { display: flex; justify-content: space-between; align-items: center; font-family: 'VT323', monospace; font-size: 20px; color: #b8acd8; margin-bottom: 6px; }
+.map-head b { font-family: 'Press Start 2P', monospace; font-size: 13px; color: #ffd36b; }
+.map-board { position: relative; image-rendering: pixelated; }
+.map-board img { display: block; image-rendering: pixelated; }
+.map-pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; background: none; border: 0; cursor: pointer; padding: 0; }
+.map-pin i { font-style: normal; font-size: 20px; width: 30px; height: 30px; display: grid; place-items: center; background: #ffd36b; border: 3px solid #0b0816; border-radius: 50%; }
+.map-pin i::first-letter { display: inline-block; }
+.map-pin span { margin-top: 4px; font-family: 'Press Start 2P', monospace; font-size: 8px; color: #fff; background: #0b0816cc; padding: 2px 4px; white-space: nowrap; }
+.map-pin:hover i { background: #8cff3f; }
+.map-pin.home i { background: #6aa0d8; } .map-pin.food i { background: #ff9f43; }
+.map-me { position: absolute; transform: translate(-50%, -50%); font-family: 'Press Start 2P', monospace; font-size: 8px; color: #fff; background: #e23b3b; border: 2px solid #fff; padding: 3px 4px; animation: zz .5s infinite alternate; }
+/* Birla Balika Vidyapeeth: police red/blue restraining-order flash */
+#danger.police { background: rgba(0, 60, 230, .5) !important; animation: policeBlink .5s steps(1) infinite !important; }
+@keyframes policeBlink { 0% { background: rgba(230, 0, 0, .5); } 50% { background: rgba(0, 60, 230, .5); } }
+/* bigger, easier bugs: 64px hit area, pops on press */
+.bug { font-size: 46px !important; width: 64px; height: 64px; line-height: 64px; text-align: center; border-radius: 50% !important;
+  background: rgba(255, 80, 80, .18) !important; box-shadow: 0 0 0 2px rgba(255, 90, 90, .55) !important; z-index: 3; }
+.bug:hover { background: rgba(140, 255, 63, .25) !important; transform: scale(1.12); }
+.lt-screen { overflow: hidden; }

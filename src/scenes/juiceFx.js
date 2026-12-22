@@ -59,7 +59,8 @@ export function installJuice(SceneClass) {
 
   // Where the player is on screen (canvas px), for drawing links from the HUD.
   P.playerScreenPos = function () {
-    const room = this.inRoom ? this.scene.get('Room') : null;
+    const r = this.inRoom ? this.scene.get('Room') : null;
+    const room = r && r.player && r.sys.isActive() ? r : null; // room may still be loading
     const cam = room ? room.cameras.main : this.cameras.main;
     const p = room ? room.player : this.player;
     const wv = cam.worldView;

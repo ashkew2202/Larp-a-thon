@@ -20,15 +20,15 @@ export async function run(root, ctx) {
   screen.append(h('div', { class: 'lt-head' }, h('span', {}, 'Click the 🐛 bugs before they spread!  Squashed: ', score)), t.el,
     h('div', { class: 'dev-grid' }, wins.map((w) => w.el)));
 
-  const life = ctx.sleepLow ? 900 : 1400; // tired = slower reactions
+  const life = ctx.sleepLow ? 1600 : 2400; // tired = bugs vanish sooner
   let over = false;
   const spawn = async () => {
     while (!over) {
       const w = wins[Math.floor(Math.random() * wins.length)];
       const bug = h('button', { class: 'bug', title: 'squash' }, '🐛');
-      bug.style.left = `${8 + Math.random() * 75}%`; bug.style.top = `${30 + Math.random() * 50}%`;
+      bug.style.left = `${4 + Math.random() * 62}%`; bug.style.top = `${18 + Math.random() * 40}%`;
       const err = h('div', { class: 'dev-err' }, `✖ ${ERRORS[Math.floor(Math.random() * ERRORS.length)]}`);
-      bug.onclick = () => { squashed++; score.textContent = squashed; bug.textContent = '💥'; bug.disabled = true; err.remove(); setTimeout(() => bug.remove(), 150); };
+      bug.onpointerdown = () => { if (bug.disabled) return; squashed++; score.textContent = squashed; bug.textContent = '💥'; bug.disabled = true; err.remove(); setTimeout(() => bug.remove(), 150); };
       w.body.append(err, bug);
       setTimeout(() => { if (!bug.disabled) { bug.remove(); err.classList.add('stale'); } }, life);
       await wait(ctx.juice ? 260 : 420);

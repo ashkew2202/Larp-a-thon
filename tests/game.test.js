@@ -1,3 +1,4 @@
+import { gameMinutesPerRealSecond } from '../src/logic/clock.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, tick } from '../src/logic/game.js';
@@ -10,14 +11,14 @@ function runTo(game, totalMin, keep = {}) {
   // advance in 1-real-second steps, pinning given plates each step
   while (game.time < totalMin && !game.over) {
     for (const [k, v] of Object.entries(keep)) game.plates[k] = v;
-    tick(game, Math.min(1, (totalMin - game.time) / 18));
+    tick(game, Math.min(1, (totalMin - game.time) / gameMinutesPerRealSecond()));
   }
 }
 
-test('60 real seconds reaches Tuesday 8:00 AM', () => {
+test('120 real seconds reaches Tuesday 8:00 AM', () => {
   const g = createGame();
   for (const k of Object.keys(g.plates)) g.plates[k] = 100;
-  for (let i = 0; i < 60; i++) { for (const k of Object.keys(g.plates)) g.plates[k] = 100; tick(g, 1); }
+  for (let i = 0; i < 120; i++) { for (const k of Object.keys(g.plates)) g.plates[k] = 100; tick(g, 1); }
   assert.equal(toDayTime(g.time).label, 'Tue 8:00 AM');
 });
 
@@ -66,7 +67,7 @@ test('juice halves how fast time passes', () => {
   const g = createGame();
   g.juice.meter = 100; drink(g.juice);
   tick(g, 1);
-  assert.equal(g.time, 9);
+  assert.equal(g.time, gameMinutesPerRealSecond() / 2);
 });
 
 test('score = met*100 + round(avg plate) - stress', () => {

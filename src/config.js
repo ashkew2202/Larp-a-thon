@@ -13,7 +13,7 @@ export const PLATE_INFO = {
 export const DECAY_PER_GAME_HOUR = { academics: 3, dev: 2.5, club: 1.5, family: 2, fun: 2.5, sleep: 3.5 }; // halved after playtest: bars drained too fast
 
 export const DAY_GAME_MINUTES = 1080; // 8:00 AM -> 2:00 AM
-export const DAY_REAL_SECONDS = 60;
+export const DAY_REAL_SECONDS = 120; // slowed after playtest (was 60)
 export const DAYS = 5;
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
 
