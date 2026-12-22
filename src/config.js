@@ -23,3 +23,18 @@ export const CRASH_STRESS = 25;
 export const CRASH_RESET = 30;
 export const FUN_LOW_DECAY_MULT = 1.5;
 export const SLEEP_LOW_SPEED_MULT = 0.7;
+
+// Larp Juice
+export const JUICE_FILL_PER_GAME_MIN = 100 / 1080;
+export const JUICE_PANIC_MULT = 3;
+export const JUICE_PANIC_RED_PLATES = 3;
+export const JUICE_FUN_BONUS = 15;
+export const JUICE_DURATION_S = 10;
+export const JUICE_LINK_FILL_PER_S = 8;
+export const JUICE_MAX_LINKS = 3;
+export const JUICE_SPEED_MULT = 2;
+export const JUICE_GAIN_MULT = 2;
+export const JUICE_TIME_SCALE = 0.5;
+export const JUICE_CRASH_SLEEP = 20;
+export const JUICE_CRASH_SLOW_S = 4;
+export const JUICE_CRASH_SPEED_MULT = 0.5;
