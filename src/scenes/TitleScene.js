@@ -12,7 +12,6 @@ export class TitleScene extends Phaser.Scene {
     // world layer at 3x zoom (427x240 px of pixel art)
     const bg = this.add.image(0, 0, 'title_bg').setOrigin(0);
     const tower = this.add.image(214, 215, 'tower').setOrigin(0.5, 1);
-    const rot = this.add.image(214, 240, 'rotunda').setOrigin(0.5, 1);
     const hero = this.add.sprite(290, 240, 'p_down_0').setOrigin(0.5, 1).play('walk_down');
     hero.anims.timeScale = 0.6;
     const cam = this.cameras.main;
@@ -40,7 +39,7 @@ export class TitleScene extends Phaser.Scene {
     const ui = this.cameras.add(0, 0, 1280, 720);
     const uiObjs = [title, sub, help, start];
     cam.ignore(uiObjs);
-    ui.ignore([bg, tower, rot, hero]);
+    ui.ignore([bg, tower, hero]);
 
     const go = () => this.scene.start('Campus');
     this.input.keyboard.once('keydown-SPACE', go);

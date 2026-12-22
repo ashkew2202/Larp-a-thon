@@ -20,20 +20,22 @@ const SPEED = Number(PARAMS.get('speed')) || 1;
 export const FONT = '"Press Start 2P", monospace';
 const ZOOM = 2;
 const WALK = 80; // world px per second
-const TOP_PAD = 40;
+const TOP_PAD = 75;
 
 // Solid footprints the player cannot walk through (world px).
 const BLOCKS = [
   { x: 0, y: 0, w: WORLD_W, h: 230 },        // main building + tower
-  { x: 394, y: 232, w: 112, h: 38 },         // Rotunda
-  { x: 40, y: 368, w: 260, h: 46 },          // Library wing
-  { x: 600, y: 368, w: 260, h: 46 },         // Lab wing
-  { x: 40, y: 510, w: 140, h: 52 },          // Your Bhawan
-  { x: 610, y: 518, w: 100, h: 44 },         // SAC
-  { x: 744, y: 590, w: 156, h: 74 },         // Meera Bhawan + gate wall
-  { x: 230, y: 592, w: 72, h: 34 },          // ANC kiosk
-  { x: 400, y: 600, w: 100, h: 82 },         // Sharda Peeth
-  { x: 28, y: 680, w: 132, h: 28 },          // C'not shops
+  { x: 464, y: 280, w: 32, h: 22 },          // Rotunda fountain
+  { x: 324, y: 338, w: 74, h: 304 },         // Library wing (+ colonnade)
+  { x: 562, y: 338, w: 74, h: 304 },         // Lab wing
+  { x: 40, y: 418, w: 180, h: 56 },          // Your Bhawan
+  { x: 738, y: 412, w: 194, h: 62 },         // SAC
+  { x: 118, y: 524, w: 76, h: 40 },          // ANC
+  { x: 760, y: 524, w: 100, h: 40 },         // IC
+  { x: 424, y: 680, w: 112, h: 82 },         // Sharda Peeth
+  { x: 28, y: 734, w: 132, h: 30 },          // C'not shops
+  { x: 632, y: 728, w: 64, h: 36 },          // FM
+  { x: 774, y: 702, w: 156, h: 82 },         // Meera Bhawan + gate wall
 ];
 
 const inRect = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
@@ -59,7 +61,6 @@ export class CampusScene extends Phaser.Scene {
     this.towerImg = this.add.image(TOWER.cx, TOWER.baseY + 1, 'tower').setOrigin(0.5, 1).setDepth(TOWER.baseY);
     this.hands = this.add.graphics().setDepth(TOWER.baseY + 1);
     this.clockCentre = { x: TOWER.cx, y: TOWER.baseY + TOWER_FACE_DY };
-    this.add.image(ROTUNDA.cx, ROTUNDA.baseY + 1, 'rotunda').setOrigin(0.5, 1).setDepth(ROTUNDA.baseY);
     for (const l of LANDMARKS) {
       this.add.text(l.at[0], l.at[1], l.label, {
         fontFamily: FONT, fontSize: '8px', color: '#fff4d6', backgroundColor: '#3a2a1acc', padding: { x: 3, y: 2 },
@@ -87,7 +88,7 @@ export class CampusScene extends Phaser.Scene {
     }
 
     // player
-    this.player = this.add.sprite(450, 300, 'p_down_0').setOrigin(0.5, 1);
+    this.player = this.add.sprite(480, 334, 'p_down_0').setOrigin(0.5, 1);
     this.facing = 'down';
 
     // night: darkness over the world, then window/lamp lights on top
@@ -215,7 +216,7 @@ export class CampusScene extends Phaser.Scene {
 
   // Near the tower the camera leans up so the whole Clock Tower shows under the HUD.
   updateCameraLean() {
-    const lean = Phaser.Math.Clamp(130 - (this.player.y - 300), 30, 130);
+    const lean = Phaser.Math.Clamp(175 - (this.player.y - 334), 30, 175);
     this.cameras.main.setFollowOffset(0, lean);
   }
 
