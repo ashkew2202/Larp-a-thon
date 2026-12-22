@@ -50,6 +50,18 @@ async function callModel(ai, model, input, ms) {
 const short = (e) => String(e?.message || e).replace(keyOf() || '\u0000', '[key]').slice(0, 240);
 
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query?.probe && keyOf()) {
+    // TEMPORARY timing probe: how long does Gemini really take here? Reports timings only.
+    const ai = new GoogleGenAI({ apiKey: keyOf() });
+    const models = await modelsFor(ai);
+    const time = async (label, fn) => { const t = Date.now(); try { const r = await fn(); return { label, ms: Date.now() - t, ok: true, finish: r?.candidates?.[0]?.finishReason, chars: (r?.text || '').length }; } catch (e) { return { label, ms: Date.now() - t, ok: false, err: short(e) }; } };
+    const m = models[Number(req.query.m || 0)] || models[0];
+    const out = [];
+    out.push(await time(`${m} tiny`, () => ai.models.generateContent({ model: m, contents: 'Reply with the word OK.' })));
+    out.push(await time(`${m} tiny low`, () => ai.models.generateContent({ model: m, contents: 'Reply with the word OK.', config: { thinkingConfig: thinkingFor(m) } })));
+    out.push(await time(`${m} real`, () => ai.models.generateContent({ model: m, contents: buildTutorInput('Thermodynamics', 'Explain the first law simply with one everyday example'), config: { responseMimeType: 'application/json', responseJsonSchema: TUTOR_SCHEMA, maxOutputTokens: 700, thinkingConfig: thinkingFor(m) } })));
+    return res.status(200).json({ models, out });
+  }
   if (req.method === 'GET') {
     const models = keyOf() ? await modelsFor(new GoogleGenAI({ apiKey: keyOf() })) : [];
     return res.status(200).json({ configured: !!keyOf(), models });
