@@ -3,6 +3,8 @@ import { CampusScene } from './scenes/CampusScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import { RoomScene } from './scenes/RoomScene.js';
+import { HowToScene } from './scenes/HowToScene.js';
+import { CreditsScene } from './scenes/CreditsScene.js';
 import { GW, GH } from './screen.js';
 import { installTouch, IS_TOUCH } from './ui/touch.js';
 
@@ -41,6 +43,6 @@ Promise.race([
     backgroundColor: '#0e1320',
     pixelArt: true,
     roundPixels: true,
-    scene: [TitleScene, CampusScene, HudScene, RoomScene, EndScene],
+    scene: [TitleScene, HowToScene, CampusScene, HudScene, RoomScene, EndScene, CreditsScene],
   });
 });

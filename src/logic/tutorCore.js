@@ -49,3 +49,22 @@ export function validateTutorResponse(o) {
   }
   return o;
 }
+
+// Choose which Gemini models to try, from the models this API key can use:
+// fast "flash" text models only, newest version first, stable before preview,
+// flash-lite (fastest) before flash. At most 3, so a failure stays quick.
+const FALLBACK_MODELS = ['gemini-3.5-flash', 'gemini-2.5-flash'];
+export function pickModels(models = [], preferred = '') {
+  const ver = (n) => Number((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+  const names = models
+    .filter((x) => !x.supportedActions || x.supportedActions.includes('generateContent'))
+    .map((x) => String(x.name || '').replace(/^models\//, ''))
+    .filter((n) => /^gemini-[\d.]+-flash/.test(n) && !/image|tts|audio|live|thinking|embed|exp/.test(n));
+  const rank = (n) => [-ver(n), /preview/.test(n) ? 1 : 0, /lite/.test(n) ? 0 : 1, n.length];
+  const cmp = (a, b) => { const ra = rank(a), rb = rank(b); for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return ra[i] - rb[i]; return 0; };
+  const sorted = names.sort(cmp);
+  const stable = sorted.filter((n) => !/preview/.test(n));
+  const picks = [preferred, ...stable.slice(0, 2), ...sorted.filter((n) => /preview/.test(n)).slice(0, 1), ...stable.slice(2)];
+  const out = [...new Set(picks.filter(Boolean))].slice(0, 3);
+  return out.length >= (preferred ? 2 : 1) ? out : [...new Set([preferred, ...out, ...FALLBACK_MODELS].filter(Boolean))].slice(0, 3);
+}

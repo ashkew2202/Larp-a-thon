@@ -3,13 +3,27 @@
 //   GET  /api/tutor                   -> health check (is the key set? which models?)
 // The API key stays on the server (env GEMINI_API_KEY); it is never sent back.
 import { GoogleGenAI } from '@google/genai';
-import { TUTOR_SCHEMA, buildTutorInput, validateTutorResponse, sanitizePrompt } from '../src/logic/tutorCore.js';
+import { TUTOR_SCHEMA, buildTutorInput, validateTutorResponse, sanitizePrompt, pickModels } from '../src/logic/tutorCore.js';
 
-// Tried in order until one answers (GEMINI_MODEL, if set, goes first). Fast models first:
-// the player is mid-day with plates draining, so speed beats depth here.
-const MODELS = [...new Set([process.env.GEMINI_MODEL, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', 'gemini-3.5-flash'].filter(Boolean))];
-const TOTAL_MS = 9000;   // whole request budget (the game gives up at 12 s)
-const PER_MODEL_MS = 6000;
+// Which models to try: asked from Google once per server instance (the models
+// this key can really use), so a retired model name can't break the tutor.
+const TOTAL_MS = 10000;  // whole request budget (the game gives up at 13 s)
+const PER_MODEL_MS = 7000;
+let modelsPromise = null;
+async function modelsFor(ai) {
+  if (!modelsPromise) {
+    modelsPromise = (async () => {
+      const found = [];
+      try {
+        const pager = await Promise.race([ai.models.list({ config: { pageSize: 100 } }), new Promise((_, rej) => setTimeout(() => rej(new Error('list timeout')), 2500))]);
+        for await (const m of pager) found.push(m);
+      } catch { /* fall back to known names */ }
+      if (!found.length) setTimeout(() => { modelsPromise = null; }, 0); // ask Google again next time
+      return pickModels(found, (process.env.GEMINI_MODEL || '').trim());
+    })();
+  }
+  return modelsPromise;
+}
 
 const keyOf = () => (process.env.GEMINI_API_KEY || '').trim();
 
@@ -29,7 +43,7 @@ async function callModel(ai, model, input, ms) {
       },
     })]);
     if (r?.text) return r.text;
-    throw new Error('empty response');
+    throw new Error(`empty response (${r?.candidates?.[0]?.finishReason || 'no text'})`);
   } finally { clearTimeout(timer); }
 }
 
@@ -37,7 +51,8 @@ const short = (e) => String(e?.message || e).replace(keyOf() || '\u0000', '[key]
 
 export default async function handler(req, res) {
   if (req.method === 'GET') {
-    return res.status(200).json({ configured: !!keyOf(), models: MODELS });
+    const models = keyOf() ? await modelsFor(new GoogleGenAI({ apiKey: keyOf() })) : [];
+    return res.status(200).json({ configured: !!keyOf(), models });
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let body = req.body || {};
@@ -51,7 +66,8 @@ export default async function handler(req, res) {
   const input = buildTutorInput(topic, prompt);
   const errors = [];
   const t0 = Date.now();
-  for (const model of MODELS) {
+  const models = await modelsFor(ai);
+  for (const model of models) {
     const left = TOTAL_MS - (Date.now() - t0);
     if (left < 1500) { errors.push(`${model}: skipped, out of time`); break; }
     try {

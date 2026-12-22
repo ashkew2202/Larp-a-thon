@@ -13,7 +13,7 @@ async function askTutor(topic, prompt) {
   if (calls >= MAX_CALLS) return { ...fallbackFor(topic, scorePrompt(topic, prompt)), offline: true };
   calls++;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 12000);
+  const timer = setTimeout(() => ctl.abort(), 13000);
   let why = 'no answer';
   try {
     const r = await fetch('/api/tutor', {
@@ -23,10 +23,10 @@ async function askTutor(topic, prompt) {
     const raw = await r.json().catch(() => null);
     const data = r.ok ? validateTutorResponse(raw) : null;
     if (data) return data;
-    why = r.status === 404 ? 'no /api/tutor here (static server)' : raw?.error || `HTTP ${r.status}`;
+    why = r.status === 404 ? 'no /api/tutor here (static server)' : [raw?.error, raw?.detail?.[0]].filter(Boolean).join(': ') || `HTTP ${r.status}`;
     console.warn('[tutor] Gemini unavailable:', r.status, raw);
   } catch (e) {
-    why = e.name === 'AbortError' ? 'Gemini took over 12 s' : 'network error';
+    why = e.name === 'AbortError' ? 'Gemini took over 13 s' : 'network error';
     console.warn('[tutor] Gemini unavailable:', e);
   } finally { clearTimeout(timer); }
   return { ...fallbackFor(topic, scorePrompt(topic, prompt)), offline: true, why };

@@ -2,6 +2,7 @@ import { makeTitleTextures, makeTowerTexture, makeCharacterTextures } from '../a
 import { FONT } from './CampusScene.js';
 import { GW, DX } from '../screen.js';
 import { IS_TOUCH } from '../ui/touch.js';
+import { afterTitle } from '../logic/flow.js';
 
 export class TitleScene extends Phaser.Scene {
   constructor() { super('Title'); }
@@ -46,7 +47,7 @@ export class TitleScene extends Phaser.Scene {
     cam.ignore(uiObjs);
     ui.ignore([bg, tower, hero]);
 
-    const go = () => this.scene.start('Campus');
+    const go = () => this.scene.start(afterTitle());
     this.input.keyboard.once('keydown-SPACE', go);
     this.input.once('pointerdown', go);
   }
