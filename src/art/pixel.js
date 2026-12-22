@@ -538,6 +538,8 @@ export const LANDMARKS = [
 ];
 
 // Routes NPCs walk back and forth along (all on roads/paths).
+const NAB_EAST_PATH = 837;
+
 export function npcRoutes() {
   const snake = [];
   for (let y = SNAKE_TOP; y <= SNAKE_BOTTOM; y += 6) snake.push([snakeX(y), y]);
@@ -550,7 +552,8 @@ export function npcRoutes() {
   const toTemple = []; for (let y = ROAD_Y + 8; y <= 1010; y += 16) toTemple.push([700, y]);
   const bottom = []; for (let x = 1293; x <= 1540; x += 24) bottom.push([x, 1053]);
   const sports = []; for (let y = ROAD_Y + 8; y <= 1053; y += 16) sports.push([SPORTS_X + 7, y]);
-  const extra = [toTemple, bottom, sports];
+  const nabEast = []; for (let y = 244; y <= ROAD_Y; y += 16) nabEast.push([NAB_EAST_PATH + 7, y]);
+  const extra = [toTemple, bottom, sports, nabEast, nabEast.slice().reverse()];
   const ring = [];
   for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 16) ring.push([ROTUNDA.cx + Math.cos(a) * (ROTUNDA.rx - 5), ROTUNDA.cy + 4 + Math.sin(a) * (ROTUNDA.ry - 5)]);
   return [...extra, snake, road, front, west, east, south, east2, ring, snake.slice().reverse(), road.slice().reverse(), west.slice().reverse(), east.slice().reverse()];
@@ -685,6 +688,8 @@ export function makeWorldTextures(scene) {
     road(g, SPORTS_X, ROAD_Y + 16, 14, 330);            // path between Shankar/Vyas and the football ground
     road(g, SPORTS_X, 1046, WORLD_W - SPORTS_X - 4, 14); // Akshay + C'not street
     road(g, 1323, 640, 14, 80);                         // up to ANC
+    road(g, NAB_EAST_PATH, 244, 14, ROAD_Y - 244);      // between the NAB row and Krishna / Gandhi
+    road(g, 782, 296, NAB_EAST_PATH - 782, 12);         // Rotunda -> that path
 
 
     rotundaCircle(g, rand, lamps);
