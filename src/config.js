@@ -38,3 +38,6 @@ export const JUICE_TIME_SCALE = 0.5;
 export const JUICE_CRASH_SLEEP = 20;
 export const JUICE_CRASH_SLOW_S = 4;
 export const JUICE_CRASH_SPEED_MULT = 0.5;
+
+export const DEADLINE_MET_LEVEL = 50;
+export const DEADLINE_MISS_STRESS = 15;
