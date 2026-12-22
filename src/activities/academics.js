@@ -13,16 +13,23 @@ async function askTutor(topic, prompt) {
   if (calls >= MAX_CALLS) return { ...fallbackFor(topic, scorePrompt(topic, prompt)), offline: true };
   calls++;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
+  const timer = setTimeout(() => ctl.abort(), 20000);
+  let why = 'no answer';
   try {
     const r = await fetch('/api/tutor', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ topic: topic.name, prompt }), signal: ctl.signal,
     });
-    const data = r.ok ? validateTutorResponse(await r.json()) : null;
+    const raw = await r.json().catch(() => null);
+    const data = r.ok ? validateTutorResponse(raw) : null;
     if (data) return data;
-  } catch { /* offline or slow: use the built-in tutor */ } finally { clearTimeout(timer); }
-  return { ...fallbackFor(topic, scorePrompt(topic, prompt)), offline: true };
+    why = r.status === 404 ? 'no /api/tutor here (static server)' : raw?.error || `HTTP ${r.status}`;
+    console.warn('[tutor] Gemini unavailable:', r.status, raw);
+  } catch (e) {
+    why = e.name === 'AbortError' ? 'Gemini took over 20 s' : 'network error';
+    console.warn('[tutor] Gemini unavailable:', e);
+  } finally { clearTimeout(timer); }
+  return { ...fallbackFor(topic, scorePrompt(topic, prompt)), offline: true, why };
 }
 
 export async function run(root) {
@@ -51,7 +58,7 @@ export async function run(root) {
   const ans = await askTutor(topic, prompt);
   dots.remove();
   chat.append(h('div', { class: 'ai-msg bot' }, ans.explanation),
-    h('div', { class: 'ai-score' }, `Prompt score: ${ans.prompt_score}/10 · ${ans.prompt_feedback}${ans.offline ? ' (offline tutor)' : ''}`));
+    h('div', { class: 'ai-score' }, `Prompt score: ${ans.prompt_score}/10 · ${ans.prompt_feedback}${ans.offline ? ` (offline tutor: ${ans.why || 'limit reached'})` : ' (Gemini)'}`));
   const next = h('button', { class: 'primary' }, 'Take the quiz →');
   chat.append(h('div', { class: 'row' }, next));
   chat.scrollTop = chat.scrollHeight;
