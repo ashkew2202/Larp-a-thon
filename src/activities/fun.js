@@ -1,5 +1,6 @@
 // Fun at an eatery: your craving flashes; click it on the menu within 3 seconds.
 import { h, wait, pick, shuffle, timerBar } from './overlay.js';
+import { CANDIES, candyJuice } from '../content/candy.js';
 
 const MENUS = {
   ANC: ['Maggi', 'Egg roll', 'Cold coffee', 'Aloo paratha', 'Chicken roll', 'Lassi', 'Paneer roll', 'Masala chai'],
@@ -23,5 +24,26 @@ export async function run(root, ctx) {
   msg.textContent = ok ? `😋 ${want}! Exactly what you needed.` : chosen ? `🙃 Got ${chosen} instead… still fun.` : '⏳ Too slow, grabbed whatever was left.';
   ctx.onJuiceBonus?.(15);
   await wait(1100);
+  if (place === "C'not") await candyShelf(root.querySelector('.panel'), ctx);
   return { gain: ok ? 30 : 10 };
+}
+
+// C'not candy shelf: pick one (or skip); its sugar fills the Larp Juice can.
+async function candyShelf(panel, ctx) {
+  const t = timerBar(5000);
+  let pickedCandy, skipped = false;
+  const note = h('p', { class: 'sub' }, '🍬 Candy counter! Sugar = Larp Juice. Pick one:');
+  const shelf = h('div', { class: 'menu candy' }, [
+    ...CANDIES.map((c) => h('button', { onclick: () => { pickedCandy = c; } }, `${c.icon} ${c.name}`, h('small', {}, ` ${c.sugar}g sugar`))),
+    h('button', { onclick: () => { skipped = true; } }, '❌ Skip'),
+  ]);
+  panel.append(note, t.el, shelf);
+  await Promise.race([t.done, new Promise((r) => { const iv = setInterval(() => { if (pickedCandy || skipped) { clearInterval(iv); r(); } }, 30); })]);
+  t.cancel();
+  shelf.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  if (pickedCandy) {
+    ctx.onJuiceBonus?.(candyJuice(pickedCandy));
+    note.textContent = `${pickedCandy.icon} ${pickedCandy.name}: +${candyJuice(pickedCandy)} Larp Juice from ${pickedCandy.sugar}g of sugar ⚡`;
+  } else note.textContent = 'No candy this time.';
+  await wait(1100);
 }

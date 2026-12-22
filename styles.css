@@ -208,3 +208,4 @@ html, body { overflow: hidden; margin: 0; height: 100%; background: #0e1320; fon
 .sign-board.yellow .sign-title { color: #111; text-shadow: none; } .sign-board.yellow .sign-line { text-shadow: none; } .sign-board.yellow .sign-foot { color: #5a4300; }
 .sign-board.wood { background: repeating-linear-gradient(0deg, #8a5a2b 0 18px, #7a4c22 18px 20px); color: #f0d9a8; box-shadow: 10px 10px 0 rgba(0,0,0,.5); transform: rotate(-2deg); }
 .sign-board.wood .sign-title { color: #f0d9a8; } .sign-board.wood .sign-foot { color: #e0c48c; }
+.menu.candy { grid-template-columns: repeat(3, 1fr); } .menu.candy small { color: #8cff3f; font-size: 18px; }
