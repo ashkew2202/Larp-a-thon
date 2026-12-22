@@ -3,15 +3,16 @@ import { CampusScene } from './scenes/CampusScene.js';
 import { HudScene } from './scenes/HudScene.js';
 import { EndScene } from './scenes/EndScene.js';
 import { RoomScene } from './scenes/RoomScene.js';
+import { GW, GH } from './screen.js';
 
-// Fill the entire browser window, edge to edge (stretches slightly if the
-// window isn't 16:9; F for fullscreen gives an exact fit on a 16:9 screen).
+// Scale evenly to fit the window (no stretching). GW already matches the
+// window's shape, so this fills the screen; F toggles fullscreen.
 function fit() {
   const vw = window.visualViewport?.width || window.innerWidth;
   const vh = window.visualViewport?.height || window.innerHeight;
   const st = document.getElementById('stage').style;
-  st.setProperty('--sx', (vw / 1280).toFixed(4));
-  st.setProperty('--sy', (vh / 720).toFixed(4));
+  st.setProperty('--gw', `${GW}px`);
+  st.setProperty('--scale', Math.min(vw / GW, vh / GH).toFixed(4));
 }
 window.addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
@@ -31,8 +32,8 @@ Promise.race([
 ]).finally(() => {
   new Phaser.Game({
     type: Phaser.AUTO,
-    width: 1280,
-    height: 720,
+    width: GW,
+    height: GH,
     parent: 'game',
     backgroundColor: '#0e1320',
     pixelArt: true,

@@ -1,3 +1,4 @@
+import { GW } from '../screen.js';
 // Your room in Krishna Bhawan. The game clock keeps running (Campus still
 // ticks underneath); here you walk to the laptop (Dev) or the bed (Sleep),
 // or leave through the door.
@@ -18,7 +19,7 @@ export class RoomScene extends Phaser.Scene {
     makeRoomTextures(this);
     const cam = this.cameras.main;
     const zoom = (720 - HUD_H) / ROOM_H;
-    cam.setViewport(0, HUD_H, 1280, 720 - HUD_H).setZoom(zoom).centerOn(ROOM_W / 2, ROOM_H / 2).setBackgroundColor('#140f0a');
+    cam.setViewport(0, HUD_H, GW, 720 - HUD_H).setZoom(zoom).centerOn(ROOM_W / 2, ROOM_H / 2).setBackgroundColor('#140f0a');
     cam.roundPixels = true;
 
     this.add.image(0, 0, 'room').setOrigin(0);

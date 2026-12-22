@@ -1,9 +1,10 @@
 // Campus map (N): the whole campus, your position, and places you can
 // travel to by auto (costs game time).
-const W_PX = 860;
+const MAX_W = 860, MAX_H = 540; // must fit under the HUD in the 720 px tall stage
 
 export function openMap({ image, worldW, worldH, player, places, onTravel, onClose }) {
   const root = document.getElementById('mapView');
+  const W_PX = Math.min(MAX_W, Math.round((MAX_H * worldW) / worldH));
   const hpx = Math.round((W_PX * worldH) / worldW);
   root.innerHTML = '';
   const wrap = document.createElement('div');

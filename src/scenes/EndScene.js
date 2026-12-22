@@ -1,3 +1,4 @@
+import { GW } from '../screen.js';
 import { DEADLINES } from '../logic/deadlines.js';
 import { makeTowerTexture } from '../art/pixel.js';
 import { FONT } from './CampusScene.js';
@@ -12,8 +13,8 @@ export class EndScene extends Phaser.Scene {
     const t = (x, y, s, size, color, origin = 0.5) => this.add.text(x, y, s, {
       fontFamily: FONT, fontSize: `${size}px`, color, lineSpacing: 12,
     }).setOrigin(origin, 0.5);
-    t(640, 90, burnout ? 'BURNOUT' : 'WEEK SURVIVED!', 44, burnout ? '#ff6b6b' : '#b9ff7a');
-    t(640, 150, burnout ? 'STRESS HIT 100. EVEN LARPERS NEED SLEEP.' : 'FRIDAY 2 AM. YOU JUGGLED IT ALL.', 14, '#cdd6e6');
+    t(GW / 2, 90, burnout ? 'BURNOUT' : 'WEEK SURVIVED!', 44, burnout ? '#ff6b6b' : '#b9ff7a');
+    t(GW / 2, 150, burnout ? 'STRESS HIT 100. EVEN LARPERS NEED SLEEP.' : 'FRIDAY 2 AM. YOU JUGGLED IT ALL.', 14, '#cdd6e6');
 
     const lines = DEADLINES.map((d) => {
       const v = game.deadlines[d.id];
@@ -29,7 +30,7 @@ export class EndScene extends Phaser.Scene {
       `TOTAL   ${result.total}`,
     ].join('\n'), { fontFamily: FONT, fontSize: '16px', color: '#ffffff', lineSpacing: 14 });
 
-    const again = t(640, 640, 'PRESS SPACE TO PLAY AGAIN', 18, '#b9ff7a');
+    const again = t(GW / 2, 640, 'PRESS SPACE TO PLAY AGAIN', 18, '#b9ff7a');
     this.tweens.add({ targets: again, alpha: 0.3, yoyo: true, repeat: -1, duration: 600 });
     this.input.keyboard.once('keydown-SPACE', () => this.scene.start('Campus'));
   }

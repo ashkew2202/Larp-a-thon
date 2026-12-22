@@ -1,5 +1,6 @@
 import { PLATES, PLATE_INFO, WARN } from '../config.js';
 import { toDayTime } from '../logic/clock.js';
+import { GW, DX } from '../screen.js';
 
 const BAR_W = 128;
 const SHORT = { academics: 'ACADS', dev: 'DEV', club: 'CLUB', family: 'FAMILY', fun: 'FUN', sleep: 'SLEEP' };
@@ -8,7 +9,7 @@ export class HudScene extends Phaser.Scene {
   constructor() { super('Hud'); }
 
   create() {
-    this.add.graphics().fillStyle(0x0e1320, 0.88).fillRect(0, 0, 1280, 74);
+    this.add.graphics().fillStyle(0x0e1320, 0.88).fillRect(0, 0, GW, 74);
     this.bars = {};
     PLATES.forEach((p, i) => {
       const x = 14 + i * 148;
@@ -20,12 +21,12 @@ export class HudScene extends Phaser.Scene {
       hit.on('pointerdown', () => this.scene.get('Campus').onPlateClicked(p));
       this.bars[p] = { x, g, label };
     });
-    this.stressLabel = this.add.text(910, 8, 'STRESS', { fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#ffb4b4' });
+    this.stressLabel = this.add.text((910 + DX), 8, 'STRESS', { fontFamily: '"Press Start 2P"', fontSize: '9px', color: '#ffb4b4' });
     this.stressG = this.add.graphics();
-    this.clock = this.add.text(1060, 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
-    this.clockSub = this.add.text(1060, 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
+    this.clock = this.add.text((1060 + DX), 10, '', { fontFamily: '"Press Start 2P"', fontSize: '13px', color: '#ffffff' });
+    this.clockSub = this.add.text((1060 + DX), 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
-    const mapBtn = this.add.text(1060, 56, '[N] MAP', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ffd36b' }).setInteractive({ useHandCursor: true });
+    const mapBtn = this.add.text((1060 + DX), 56, '[N] MAP', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ffd36b' }).setInteractive({ useHandCursor: true });
     mapBtn.on('pointerdown', () => this.scene.get('Campus').openMapView?.());
 
     // Larp Juice links: glowing green lines from you to each linked bar
@@ -33,8 +34,8 @@ export class HudScene extends Phaser.Scene {
 
     // Larp Juice can
     this.canG = this.add.graphics();
-    this.canLabel = this.add.text(1238, 62, '', { fontFamily: '"Press Start 2P"', fontSize: '7px', color: '#b9ff7a' }).setOrigin(0.5);
-    const canHit = this.add.zone(1238, 37, 40, 70).setInteractive({ useHandCursor: true });
+    this.canLabel = this.add.text((1238 + DX), 62, '', { fontFamily: '"Press Start 2P"', fontSize: '7px', color: '#b9ff7a' }).setOrigin(0.5);
+    const canHit = this.add.zone((1238 + DX), 37, 40, 70).setInteractive({ useHandCursor: true });
     canHit.on('pointerdown', () => this.scene.get('Campus').tryDrink?.());
   }
 
@@ -56,8 +57,8 @@ export class HudScene extends Phaser.Scene {
       g.fillRect(x + BAR_W / 2, 48, 1, 4);
     }
     this.stressG.clear();
-    this.stressG.fillStyle(0x26324d).fillRoundedRect(910, 30, 130, 16, 5);
-    this.stressG.fillStyle(0xff3b3b).fillRoundedRect(910, 30, Math.max(4, 130 * game.stress / 100), 16, 5);
+    this.stressG.fillStyle(0x26324d).fillRoundedRect((910 + DX), 30, 130, 16, 5);
+    this.stressG.fillStyle(0xff3b3b).fillRoundedRect((910 + DX), 30, Math.max(4, 130 * game.stress / 100), 16, 5);
 
     const { label } = toDayTime(game.time);
     this.clock.setText(label);
@@ -85,13 +86,13 @@ export class HudScene extends Phaser.Scene {
     // can: dark green body, fill shows meter
     const j = game.juice;
     const g = this.canG.clear();
-    g.fillStyle(0x0b1a0b).fillRoundedRect(1222, 8, 32, 46, 6);
+    g.fillStyle(0x0b1a0b).fillRoundedRect((1222 + DX), 8, 32, 46, 6);
     const fill = j.active ? j.remaining / 10 : j.meter / 100;
-    g.fillStyle(j.active ? 0xb9ff7a : 0x39d353).fillRoundedRect(1224, 10 + 42 * (1 - fill), 28, 42 * fill, 5);
-    g.lineStyle(2, 0x8cff3f).strokeRoundedRect(1222, 8, 32, 46, 6);
+    g.fillStyle(j.active ? 0xb9ff7a : 0x39d353).fillRoundedRect((1224 + DX), 10 + 42 * (1 - fill), 28, 42 * fill, 5);
+    g.lineStyle(2, 0x8cff3f).strokeRoundedRect((1222 + DX), 8, 32, 46, 6);
     // claw scratches
     g.lineStyle(2, 0x0b1a0b, 0.9);
-    for (const dx of [-6, 0, 6]) g.beginPath().moveTo(1238 + dx - 3, 18).lineTo(1238 + dx + 2, 40).strokePath();
+    for (const dx of [-6, 0, 6]) g.beginPath().moveTo((1238 + DX) + dx - 3, 18).lineTo((1238 + DX) + dx + 2, 40).strokePath();
     this.canLabel.setText(j.active ? 'GO!' : j.meter >= 100 ? 'Q: DRINK' : 'LARP JUICE');
   }
 }
