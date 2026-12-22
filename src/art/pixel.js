@@ -507,13 +507,13 @@ const QUADS = {
 // New Academic Block: a row of blocks on both sides of the snake path.
 const NABS = [380, 470, 560, 646].flatMap((y) => [[572, y, 640, y + 54], [760, y, 828, y + 54]]);
 const SAC = [110, 520, 330, 640];
-const MEERA = [285, 1012, 445, 1068];        // just south of Birla Balika Vidyapeeth
+const MEERA = [285, 1016, 445, 1072];        // just south of Birla Balika Vidyapeeth
 const LIBRARY = [1070, 1200, 228];         // x0, x1, baseY (north-east of the tower)
 const FM = [1230, 228];
 const TEMPLE = { cx: 700, baseY: 1010 };   // Saraswati Mandir, in line with the Clock Tower
 const AKSHAY = [1312, 990, 1412, 1040];      // Akshay Supermarket, next to Vyas
 const SPORTS_X = 1286;                        // path between the bhawans and the football ground
-export const BBV = [290, 830, 440, 950];       // Birla Balika Vidyapeeth
+export const BBV = [290, 790, 440, 890];       // Birla Balika Vidyapeeth
 
 // Interaction zones (where you stand) and sign positions, in world px.
 export const PLACES = [
@@ -534,7 +534,7 @@ export const LANDMARKS = [
   { label: 'GANDHI STATUE', at: [450, 760] }, { label: 'PATEL STATUE', at: [950, 760] },
   { label: 'SARASWATI MANDIR', at: [700, 900] }, { label: 'MEERA BHAWAN', at: [365, 998] },
   { label: 'FOOTBALL', at: [1395, 778] }, { label: 'AKSHAY', at: [1362, 966] },
-  { label: 'BIRLA BALIKA VIDYAPEETH', at: [365, 818] },
+  { label: 'BIRLA BALIKA VIDYAPEETH', at: [365, 778] },
 ];
 
 // Routes NPCs walk back and forth along (all on roads/paths).
