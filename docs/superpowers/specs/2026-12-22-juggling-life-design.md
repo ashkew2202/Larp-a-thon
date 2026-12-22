@@ -1,6 +1,6 @@
-# Juggling Life at BITS — Game Design
+# LiveLarper — Game Design
 
-*LARPATHON, 22 Dec 2026. Submission due 6:00 PM IST. Working title: "Juggling Life" (final name is open).*
+*LARPATHON, 22 Dec 2026. Submission due 6:00 PM IST. Game name: **LiveLarper**.*
 
 ## Intent
 
@@ -12,8 +12,8 @@ but never more than 3 things at once, and I pay for it afterwards.
 The game must make a judge *feel* that juggling, and show those real coping moves as mechanics.
 
 **Devpost draft:** "When my whole life piles up at BITS — academics, projects, club work, family, fun — I drink
-a can and suddenly I can juggle three things at once, but never four, and I always pay for it later. Juggling
-Life turns that week into a plate-spinning game where you walk campus, keep six parts of your life from
+a can and suddenly I can juggle three things at once, but never four, and I always pay for it later. LiveLarper
+turns that week into a plate-spinning game where you walk campus, keep six parts of your life from
 crashing, and decide when to crack open the Larp Juice."
 
 ## Goals
@@ -52,6 +52,18 @@ AI provider: **Google Gemini** (user's choice), called only from the serverless 
   so a full run is ~5 minutes. *(builder's call on exact pacing; tune by playtest)*
 - Top-down **campus map** (original art, Phaser shapes/simple sprites). Player walks with WASD/arrow keys,
   presses **E** (or Space) at a location to start its activity.
+
+### The player character (the user himself)
+- A guy, light/white skin, **black glasses**, **tall** — drawn visibly taller than every NPC (6 ft is part
+  of his identity; NPCs reach about his shoulder).
+- Wears a **BITS merch zipper jacket** (hoodie-style, zip line visible, simple "BITS" lettering on the back
+  or chest — plain text, not the official crest).
+- **Headphones on** (over-ear band visible on the head at all times).
+- Carries a **black gaming laptop** (his Victus — drawn generic: dark body, keyboard glow; no HP logo). The
+  laptop opens on screen during Dev and Academics activities.
+- Same look carries into the Larp Juice form: the green three-armed monster still wears the glasses and
+  headphones so it's clearly him.
+- Idle animation: head-bob to music. *(builder's call)*
 
 ### Locations → plates
 | Location | Plate | Notes |
