@@ -27,7 +27,7 @@ export class HudScene extends Phaser.Scene {
     this.clock = this.add.text((1060 + DX), 10, '', { fontFamily: '"Press Start 2P"', fontSize: IS_TOUCH ? '15px' : '13px', color: '#ffffff' });
     this.clockSub = this.add.text((1060 + DX), 40, '', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#9fb0cc' });
 
-    const callBtn = this.add.text((1124 + DX), 56, '[P] CALL HOME', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ff9fd0' }).setInteractive({ useHandCursor: true });
+    const callBtn = this.add.text((910 + DX), 56, '[P] CALL HOME', { fontFamily: '"Press Start 2P"', fontSize: '8px', color: '#ff9fd0' }).setInteractive({ useHandCursor: true });
     callBtn.on('pointerdown', () => this.scene.get('Campus').startActivity?.('family'));
 
     // always-visible controls strip along the bottom
