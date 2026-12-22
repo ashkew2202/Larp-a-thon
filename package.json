@@ -1,0 +1,10 @@
+{
+  "name": "livelarper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "LiveLarper: juggle your BITS Pilani week",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  }
+}
