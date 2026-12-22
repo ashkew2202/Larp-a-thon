@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html, body { overflow: hidden; margin: 0; height: 100%; background: #0e1320; font-family: 'Segoe UI', system-ui, sans-serif; color: #eef2f7; }
-#stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--scale, 1)); }
-#game canvas { display: block; border-radius: 10px; }
+#stage { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(var(--scale, 1)); transform-origin: center center; }
+#game canvas { display: block; }
 #toasts { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; z-index: 30; }
 .toast { background: rgba(14,19,32,.92); border: 1px solid #3b4a6b; padding: 8px 14px; border-radius: 8px; font-size: 15px; animation: toastIn .2s ease-out; }
 .toast.good { border-color: #39d353; }
