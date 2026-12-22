@@ -23,6 +23,7 @@ import * as clubAct from '../activities/club.js';
 import { bonusJuice } from '../logic/juice.js';
 import { openMap } from '../ui/map.js';
 import { startSiren, stopSiren } from '../audio/siren.js';
+import { WARNING_SIGNS, makeSignTexture, openSignCard } from '../ui/warningSigns.js';
 
 const overlay = createOverlay(document.getElementById('overlay'), {
   dev: devAct.run, sleep: sleepAct.run, fun: funAct.run, academics: academicsAct.run, family: familyAct.run, club: clubAct.run,
@@ -82,6 +83,9 @@ export class CampusScene extends Phaser.Scene {
       const z = this.add.zone(p.zone.x, p.zone.y - 30, p.zone.w, p.zone.h + 60).setInteractive({ useHandCursor: true });
       z.on('pointerdown', () => this.onPlateClicked(p.plate));
     }
+
+    makeSignTexture(this);
+    for (const s of WARNING_SIGNS) this.add.image(s.x, s.y, 'warnSign').setOrigin(0.5, 1).setDepth(s.y);
 
     // NPC students walk back and forth along paths only
     const routes = npcRoutes();
@@ -236,7 +240,7 @@ export class CampusScene extends Phaser.Scene {
     const game = this.game_;
     const p = this.player;
     let moving = false;
-    if (!this.activityOpen && !this.inRoom && !this.mapOpen) {
+    if (!this.activityOpen && !this.inRoom && !this.mapOpen && !this.signOpen) {
       const { x, y } = this.axis();
       const len = Math.hypot(x, y) || 1;
       const sp = WALK * speedMult(game.juice, isRed(game.plates.sleep)) * dt;
@@ -247,8 +251,11 @@ export class CampusScene extends Phaser.Scene {
       if (moving) this.facing = y < 0 && !x ? 'up' : y > 0 && !x ? 'down' : 'side';
       if (x) p.setFlipX(x < 0);
 
-      const near = this.placeAt(p.x, p.y);
-      this.prompt.setVisible(!!near);
+      const sign = WARNING_SIGNS.find((s) => Math.hypot(p.x - s.x, p.y - s.y) < 30);
+      const near = sign ? null : this.placeAt(p.x, p.y);
+      this.prompt.setVisible(!!near || !!sign);
+      if (sign) this.prompt.setText('E: READ SIGN').setPosition(Math.round(p.x), Math.round(p.y - 46));
+      if (sign && Phaser.Input.Keyboard.JustDown(this.keys.E)) this.readSign(sign);
       if (near) this.prompt.setText(`E: ${near.label}`).setPosition(Math.round(p.x), Math.round(p.y - 46));
       if (near && Phaser.Input.Keyboard.JustDown(this.keys.E)) {
         if (near.plate === 'room') this.enterRoom(); else this.startActivity(near.plate, near.label);
@@ -333,6 +340,24 @@ export class CampusScene extends Phaser.Scene {
       },
       onClose: () => { this.mapOpen = false; this.closeMap = null; this.input.keyboard.resetKeys(); },
     });
+  }
+
+  // Jump the camera in onto the signboard, then show it full size.
+  readSign(sign) {
+    if (this.signOpen) return;
+    this.signOpen = true;
+    this.prompt.setVisible(false);
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.pan(sign.x, sign.y - 10, 350, 'Quad.easeOut');
+    cam.zoomTo(6, 350, 'Quad.easeIn');
+    this.cameras.main.shake(120, 0.004);
+    setTimeout(() => openSignCard(sign, () => {
+      cam.zoomTo(ZOOM, 300, 'Quad.easeOut');
+      cam.startFollow(this.player, true, 0.12, 0.12);
+      this.input.keyboard.resetKeys();
+      setTimeout(() => { this.signOpen = false; }, 300);
+    }), 360);
   }
 
   toggleMusic() {
